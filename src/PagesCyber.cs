@@ -615,11 +615,12 @@ namespace HallowGuard
         {
             var s = new StackPanel();
             s.Children.Add(IconRow("microchip", Ui.Hi, "Look"));
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 2, 0, 8) };
-            foreach (var lk in new[] { Look.ConsoleName, Look.ClassicName, Look.CyberBlueName })
+            var row = new WrapPanel { Margin = new Thickness(0, 2, 0, 8) };
+            // v1.11: the Hallow look first (the default); in it the choices are quiet pills, so the page's accent isn't spent here
+            foreach (var lk in new[] { Look.ClassicName, Look.ConsoleName, Look.CyberBlueName })
             {
-                var name = lk;
-                row.Children.Add(Ui.Btn(Look.Label(name) + (name == Look.ConsoleName ? " (default)" : ""), () => { c.SetLook(name); Say("Look: " + Look.Label(name) + "."); }, Look.Current == name));
+                var name = lk; var label = Look.Label(name) + (name == Look.ClassicName ? " (default)" : ""); Action pick = () => { c.SetLook(name); Say("Look: " + Look.Label(name) + "."); };
+                row.Children.Add(Look.IsHud ? (UIElement)Ui.Btn(label, pick, Look.Current == name) : Ui.Pill(label, Look.Current == name, pick));
             }
             s.Children.Add(row);
             // v1.8: light or dark
@@ -627,13 +628,13 @@ namespace HallowGuard
             var ml = Ui.T("Light or dark:", 12.5, true); ml.VerticalAlignment = VerticalAlignment.Center; ml.Margin = new Thickness(0, 0, 10, 0); mrow.Children.Add(ml);
             foreach (var md in new[] { Mode.Follow, Mode.Light, Mode.Dark })
             {
-                var m = md;
-                var mb = Ui.Btn(Mode.OwnLabel(m) + (m == Mode.Follow ? " (default)" : ""), () => { c.SetMode(m); Say("Light or dark: " + Mode.OwnLabel(m) + "."); }, Mode.Own(c.S.Mode) == m);
+                var m = md; var label = Mode.OwnLabel(m) + (m == Mode.Follow ? " (default)" : ""); Action pick = () => { c.SetMode(m); Say("Light or dark: " + Mode.OwnLabel(m) + "."); };
+                var mb = Look.IsHud ? (Control)Ui.Btn(label, pick, Mode.Own(c.S.Mode) == m) : Ui.Pill(label, Mode.Own(c.S.Mode) == m, pick);
                 mb.IsEnabled = !Look.IsCyberBlue; mrow.Children.Add(mb);
             }
             s.Children.Add(mrow);
-            s.Children.Add(Ui.Muted("Now " + (Mode.IsLight ? "light" : "dark") + " (" + (Snap.On ? "picture" : Mode.Why(Look.Current, c.S.Mode, Accent.ReadMode())) + "). Follow Hallow uses the Light / Dark / Same as Windows switch in Hallow Toolkit's settings. Hallow console and Hallow classic come in light and dark; Cyber blue is always dark.", 11.5, 8));
-            s.Children.Add(Ui.Muted("Hallow console is a security-console look in the Hallow colours: a radar score, a live scan console and a connection map, glowing in your Hallow accent. Hallow classic is the look from 1.3. Cyber blue is the console in the 1.4 neon cyan. Animations only run while this window is open and in front - they stop while it's minimized or in the tray, while a game or full-screen app runs, and when Windows' \"Show animations\" is off. Nothing else changes.", 11.5, Look.IsHud ? 4 : 0));
+            s.Children.Add(Ui.Muted("Now " + (Mode.IsLight ? "light" : "dark") + " (" + (Snap.On ? "picture" : Mode.Why(Look.Current, c.S.Mode, Accent.ReadMode())) + "). Follow Hallow uses the Light / Dark / Same as Windows switch in Hallow Toolkit's settings. Hallow and Hallow console come in light and dark; Cyber blue is always dark.", 11.5, 8));
+            s.Children.Add(Ui.Muted("Hallow is the calm family look, as in Hallow Hub: the pages as tabs on top, quiet buttons and a slim status bar. Hallow console is a security-console look in the Hallow colours: a radar score, a live scan console and a connection map, glowing in your Hallow accent. Cyber blue is the console in the 1.4 neon cyan. The console's animations only run while this window is open and in front - they stop while it's minimized or in the tray, while a game or full-screen app runs, and when Windows' \"Show animations\" is off. Nothing else changes.", 11.5, Look.IsHud ? 4 : 0));
             if (Look.IsHud) s.Children.Add(Hud.M("ANIMATIONS: " + (Snap.On ? "RUN WHILE THE WINDOW IS IN FRONT" : Anim.Running ? "RUNNING" : "PAUSED (" + (Anim.Why ?? "-").ToUpperInvariant() + ")"), 10.5, Hud.Soft(Hud.Lilac, 0.95)));
             return Card(s);
         }

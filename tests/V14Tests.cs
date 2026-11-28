@@ -26,12 +26,12 @@ namespace HallowGuard.Tests
         // ---------------- Settings > Look
         static void LookSetting()
         {
-            // v1.7: the default is "console" (Hallow console); a 1.4-1.6 "cyber" becomes it (see V17Tests for the migration)
-            Ok(Look.Normalize(null) == "console" && Look.Normalize("") == "console" && Look.Normalize("neon") == "console" && Look.Normalize(" Classic ") == "classic" && Look.Normalize("cyber") == "console", "look names: classic, anything else is the default (console)");
-            Ok(new GuardSettings().Look == "console", "a new install: the Hallow console look");
+            // v1.11: the default is "classic" (the Hallow look); a 1.4-1.6 "cyber" is Hallow console (see V17Tests for the migration)
+            Ok(Look.Normalize(null) == "classic" && Look.Normalize("") == "classic" && Look.Normalize("neon") == "classic" && Look.Normalize(" Classic ") == "classic" && Look.Normalize("cyber") == "console" && Look.Normalize(" Console ") == "console", "look names: console (and cyber), cyberblue; anything else is the default (classic = the Hallow look)");
+            Ok(new GuardSettings().Look == "classic" && new GuardSettings().LookV == 2, "a new install: the Hallow look (v1.11)");
             var old = "{\"UseHallowIcon\":true,\"AwayScan\":true,\"Scans\":[]}";
             using (var m = new MemoryStream(Encoding.UTF8.GetBytes(old)))
-                Ok(((GuardSettings)new DataContractJsonSerializer(typeof(GuardSettings)).ReadObject(m)).Look == "console", "a 1.3 settings file (no Look): the Hallow console look");
+                Ok(((GuardSettings)new DataContractJsonSerializer(typeof(GuardSettings)).ReadObject(m)).Look == "classic", "a 1.3 settings file (no Look): the Hallow look");
             // saved and loaded from the test data folder (never the real one)
             var dir = GuardSettings.Dir; var file = Path.Combine(dir, "settings.json");
             Ok(GuardSettings.TestDir != null && dir == GuardSettings.TestDir, "(the test data folder is used, not %APPDATA%)");
@@ -43,9 +43,9 @@ namespace HallowGuard.Tests
                 var l = GuardSettings.Load(); l.Look = "console"; l.Save();
                 Ok(GuardSettings.Load().Look == "console", "switching back to Hallow console is saved");
                 File.WriteAllText(file, "{\"Look\":\"plaid\",\"Scans\":[]}");
-                Ok(GuardSettings.Load().Look == "console", "an unknown look in the file: Hallow console");
+                Ok(GuardSettings.Load().Look == "classic", "an unknown look in the file: the Hallow look");
                 File.WriteAllText(file, "{\"Look\":null,\"Scans\":[]}");
-                Ok(GuardSettings.Load().Look == "console", "Look = null in the file: Hallow console");
+                Ok(GuardSettings.Load().Look == "classic", "Look = null in the file: the Hallow look");
                 var keep = GuardSettings.Load(); keep.Look = "classic"; keep.AwayScan = true; keep.WatchDownloads = true; keep.Save();
                 var back = GuardSettings.Load();
                 Ok(back.Look == "classic" && back.AwayScan && back.WatchDownloads, "the look is saved next to the other settings without touching them");

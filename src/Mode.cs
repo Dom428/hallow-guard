@@ -180,7 +180,7 @@ namespace HallowGuard
             { "#16121C", LightBg }, { "#211B2A", LightPanel }, { "#2E2639", LightPanel2 }, { "#3A3248", LightLine }, { "#ECE8F4", LightText },
             { "#8F88A0", LightMuted }, { "#C8414B", LightRed }, { "#E05A64", LightRed }, { "#2A2333", LightPanel2 }, { "#55496A", LightHoverLine },
             { "#58566A", "#8F87A3" }, { "#CDCAD6", "#FFFFFF" }, { "#241E2E", LightPanel }, { "#1A1522", LightPanel }, { "#3A2F4A", "#E4DCF3" },
-            { "#A98BE0", LightLilac }, { "#6ED28C", LightGreen } };
+            { "#A98BE0", LightLilac }, { "#6ED28C", LightGreen }, { "#CFC8DC", LightNav } };
         // Hallow console's dictionary (ThemeConsole.xaml) in light
         static readonly string[,] consoleMap = {
             { "#14101B", LightBg }, { "#1C1726", LightPanel }, { "#221C2E", LightPanel2 }, { "#3A3248", LightLine }, { "#ECE8F4", LightText },

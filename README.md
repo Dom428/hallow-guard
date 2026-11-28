@@ -6,7 +6,7 @@ Part of the Hallow family of Windows apps. Hallow Guard shows how well your PC i
 **Microsoft Defender** to scan when you want it to. It uses Defender's engine; it is **not an antivirus of its own**, and it
 never disables, replaces or weakens Defender.
 
-![Overview in the Hallow console look (made-up data)](docs/overview.png)
+![Overview in the Hallow look (made-up data)](docs/overview.png)
 
 ## What it does
 
@@ -145,6 +145,24 @@ Security / Settings page, open Windows features, or show the steps - Hallow Guar
 - They form the **Hardening** group: its own score, at most 10 points off the family score (lightly: 1-4 points per item),
   and the to-do list. `status.json` adds `hardeningScore` only.
 
+## The Hallow look (new in 1.11)
+
+A cleaner, calmer look matching Hallow Hub 2.28 - and the new default:
+
+- **Text tabs on top** (Overview, Scan, History, Network, Extensions, Ransomware, Hardening, Leftovers, Reports) with the accent
+  underline on the open page; **More** (the three dots) and **Settings** (the gear) on the right. In a narrow window the tabs
+  that don't fit move into More - the open page's tab always shows. More also has Check for updates, Open data folder and
+  Windows Security (they're still on the Settings page too).
+- **One accent per page** - Quick scan on the Overview, Start the hunt on Leftovers, and so on. Other buttons are quiet (a soft
+  fill, no line); Settings > Look and *How often* are quiet pills.
+- **Cards without frames** (a slightly lighter surface, 10 px corners), small UPPERCASE section labels, 24 px page margins.
+- **Warnings stay loud**: red / amber / green icons, chips, scores and the score ring are unchanged.
+- **Slim scroll bars** and a **slim status bar** at the bottom: a thin progress bar and what runs in the background (a scan
+  and its time, the leftover hunt, a check), Guard's messages, and that it uses Microsoft Defender's engine.
+- Light and dark both, as before. A settings file from 1.7-1.10 (where Hallow console was the default) opens in the Hallow
+  look once; *Hallow console* and *Cyber blue* are still in Settings > Look. Nothing about the checks, the score, scans or
+  protection changed.
+
 ## The Hallow console look (1.4, in the Hallow colours since 1.7)
 
 ![Scan: a live console of what Defender's scanner says (made-up data)](docs/scan.png)
@@ -176,17 +194,16 @@ rest as one family - same layout, same motion:
   Windows' *Show animations* is off - then every animated part shows a still frame.
 - **Keyboard focus** is a glowing outline; text contrast is at least 4.5:1 with any accent - a very dark accent is lightened
   for the glow (checked by the tests).
-- **Settings > Look**: *Hallow console* (the default), *Hallow classic* - the 1.3 look, untouched - or *Cyber blue*, the 1.4
-  neon-cyan console for whoever liked it. A look saved by 1.4-1.6 as "Cyber" (the default then) opens as Hallow console;
-  Hallow classic stays Hallow classic.
+- **Settings > Look**: *Hallow* (the default since 1.11 - it replaces the 1.3 *Hallow classic*), *Hallow console* or *Cyber
+  blue*, the 1.4 neon-cyan console for whoever liked it. A look saved by 1.4-1.6 as "Cyber" opens as Hallow console.
 
-![Hallow classic (made-up data)](docs/classic.png)
+![Hallow console (made-up data)](docs/console.png)
 
 ## Light and dark mode (new in 1.8)
 
-![Overview in Hallow console, light (made-up data)](docs/overview-light.png)
+![Overview in the Hallow look, light (made-up data)](docs/overview-light.png)
 
-- **Hallow console** and **Hallow classic** each have a light version: the family's light palette (#F6F4FA background, white
+- **Hallow** (classic before 1.11) and **Hallow console** each have a light version: the family's light palette (#F6F4FA background, white
   panels, #1E1A26 text, lilac #7A5CC0), the Hallow accent darkened for text and thin lines so it reads at 4.5:1 or more, filled
   buttons keep the real accent, and no glows - each glow's accent line or border stays. **Cyber blue** stays dark only.
 - **Follows Hallow** by default: `mode` in `%APPDATA%Hallow	heme.json` (`dark` / `light` / `system`, written by Hallow
@@ -254,7 +271,7 @@ while you're away, the weekly report and the weekly reminder.
 .\build.ps1          # HallowGuard.exe with the C# compiler that ships with Windows (.NET Framework 4.8)
 .\build.ps1 -Tests   # also tests\GuardTests.exe
 .\tests\GuardTests.exe
-.\HallowGuard.exe --snap <folder>   # every page rendered off-screen with made-up data (Hallow console; classic\ and cyberblue\ subfolders; the light versions in light\ and classic-light\)
+.\HallowGuard.exe --snap <folder>   # every page rendered off-screen with made-up data (the Hallow look; console\ and cyberblue\ subfolders; the light versions in light\, console-light\ and cyberblue-light\; *-narrow.png at the 900 px minimum width)
 ```
 
 The tests never run a real Defender scan: they use a stand-in `MpCmdRun`, made-up system checks, a local stand-in for
@@ -275,6 +292,10 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.11** - A cleaner, calmer look matching Hallow Hub: the pages as text tabs on top with a More menu and Settings on the
+  right, quiet buttons with one accent per page, cards without frames, small section labels, slim scroll bars and a slim
+  status bar for scans and checks. It's the new default look (Hallow console and Cyber blue stay in Settings > Look); light
+  and dark both. Visual only - no check, score, scan or protection changed.
 - **1.10** - Recently blocked by Ransomware protection: Guard reads Defender's own log (read-only, no admin) and shows which
   apps Controlled folder access blocked in the last 14 days - publisher, signature, the folder, how often and when - marks
   Hallow apps and well-known signed apps as trusted and the rest "check before allowing", and opens Windows Security right

@@ -28,7 +28,7 @@ namespace HallowGuard
         public static Brush Amber { get { return Look.IsHud ? Hud.Amber : Mode.IsLight ? lamber : amber; } }
         public static Brush Red { get { return Look.IsHud ? Hud.Red : Mode.IsLight ? lred : red; } }
         // the highlight for icons and headings: the HUD glow (the Hallow accent in Hallow console, cyan in Cyber blue), the accent in classic
-        public static Brush Hi { get { return Look.IsHud ? Hud.Glow : Accent; } }
+        public static Brush Hi { get { return Look.IsHud ? Hud.Glow : R("Muted"); } }   // v1.11: the Hallow look keeps its accent for the main action
 
         public static void Dress(Window w, string title, double width)
         {
@@ -61,8 +61,24 @@ namespace HallowGuard
         public static TextBlock Muted(string text, double size = 12, double bottom = 0) { return T(text, size, false, R("Muted"), bottom); }
         public static Button Btn(string label, Action click, bool accent = false, string tip = null)
         {
-            var b = new Button { Content = label, Style = S(accent ? "Accent" : "Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            // v1.11: in the Hallow look a secondary button is the quiet "Soft" one (a soft fill, no line)
+            var b = new Button { Content = label, Style = S(accent ? "Accent" : Look.IsHud ? "Btn" : "Soft"), Margin = new Thickness(0, 0, 8, 0) };
             if (tip != null) b.ToolTip = tip;
+            if (click != null) b.Click += (s, e) => click();
+            return b;
+        }
+        // v1.11: one choice of a few (Settings > Look): a quiet pill, filled while it's the chosen one
+        public static System.Windows.Controls.Primitives.ToggleButton Pill(string label, bool on, Action click)
+        {
+            var b = new System.Windows.Controls.Primitives.ToggleButton { Content = label, Style = S("Pill"), IsChecked = on, Margin = new Thickness(0, 0, 6, 0) };
+            b.Click += (s, e) => { b.IsChecked = true; if (click != null) click(); };
+            return b;
+        }
+        // v1.11: a ghost button (no fill or line until the mouse is over it); icon = only the label's icon shows, the label is the tip
+        public static Button Ghost(string label, Action click, bool icon = false, string tip = null)
+        {
+            var b = new Button { Content = label, Style = S("Ghost"), Margin = new Thickness(0, 0, 4, 0), ToolTip = tip ?? (icon ? label : null) };
+            if (icon) { b.Tag = "icon"; b.Padding = new Thickness(9); }
             if (click != null) b.Click += (s, e) => click();
             return b;
         }

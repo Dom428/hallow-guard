@@ -18,7 +18,7 @@ namespace HallowGuard
     {
         readonly Controller c;
         string page = "overview";
-        readonly Dictionary<string, Button> nav = new Dictionary<string, Button>();
+        readonly Dictionary<string, System.Windows.Controls.Primitives.ButtonBase> nav = new Dictionary<string, System.Windows.Controls.Primitives.ButtonBase>();
         Border content; TextBlock state, elapsed; Button updateBtn;
         bool showKnownGood;
         public bool Exiting;
@@ -43,7 +43,7 @@ namespace HallowGuard
             {
                 if (elapsed != null && c.Scanning) elapsed.Text = ElapsedText();
                 if (!IsVisible || WindowState == WindowState.Minimized) return;
-                if (Look.IsHud) UpdateTelemetry();
+                if (Look.IsHud) UpdateTelemetry(); else UpdateWork();
                 if (cyTick != null) cyTick();
                 if (++ticks % 3 == 0) Anim.Update();
             };
@@ -57,39 +57,91 @@ namespace HallowGuard
         {
             Ui.Restyle(this);
             if (Look.IsHud) { CyRebuild(); return; }
-            var root = new Grid();
-            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(224) });
-            root.ColumnDefinitions.Add(new ColumnDefinition());
-            // the page list
-            var side = new DockPanel { Background = Ui.R("Panel"), LastChildFill = false };
-            var head = new StackPanel { Margin = new Thickness(18, 18, 18, 16) };
-            head.Children.Add(Ui.Header("GUARD", 19));
-            head.Children.Add(Ui.Muted("Your safety center, powered by Microsoft Defender", 11.5, 0));
-            DockPanel.SetDock(head, Dock.Top); side.Children.Add(head);
-            nav.Clear();
-            foreach (var p in new[] { Tuple.Create("overview", "Overview", "shield-halved"), Tuple.Create("scan", "Scan", "magnifying-glass"), Tuple.Create("history", "History", "clock-rotate-left"),
-                Tuple.Create("network", "Network", "globe"), Tuple.Create("extensions", "Extensions", "puzzle-piece"), Tuple.Create("ransomware", "Ransomware", "lock"),
-                Tuple.Create("hardening", "Hardening", "user-shield"), Tuple.Create("leftovers", "Leftovers", "broom"), Tuple.Create("reports", "Reports", "chart-line"), Tuple.Create("settings", "Settings", "gear") })
+            // v1.11: the Hallow look (as Hallow Hub 2.28): the pages as text tabs on top, a More menu and Settings on the right, the
+            // page under them and a slim status bar at the bottom for what runs in the background
+            var root = new DockPanel();
+            var bar = new Grid { Height = 52 };
+            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            bar.ColumnDefinitions.Add(new ColumnDefinition());
+            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var logo = Ui.Header("GUARD", 16); logo.Margin = new Thickness(18, 0, 14, 0); logo.VerticalAlignment = VerticalAlignment.Center;
+            logo.ToolTip = "Hallow Guard " + Program.Version + " - your safety center, powered by Microsoft Defender";
+            bar.Children.Add(logo);
+            nav.Clear(); tabs = new TabStrip { ClipToBounds = true };
+            foreach (var p in Pages)
             {
+                if (p.Item1 == "settings") continue;
                 var id = p.Item1;
-                var b = new Button { Style = Ui.S("Nav"), Content = Icons.WithText(p.Item3, p.Item2, 15, Ui.R("Text")), Margin = new Thickness(10, 0, 10, 0) };
-                b.Click += (s, e) => Show(id);
-                DockPanel.SetDock(b, Dock.Top); side.Children.Add(b); nav[id] = b;
+                var t = new System.Windows.Controls.Primitives.ToggleButton { Style = Ui.S("Tab"), Content = p.Item2.ToUpperInvariant(), Tag = id };
+                t.Click += (s, e) => Show(id);
+                tabs.Children.Add(t); nav[id] = t;
             }
-            var foot = new StackPanel { Margin = new Thickness(18, 0, 18, 16) };
-            updateBtn = Ui.Btn("Update", () => c.InstallUpdate(), true); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible; updateBtn.HorizontalAlignment = HorizontalAlignment.Left; updateBtn.Margin = new Thickness(0, 0, 0, 10);
+            Grid.SetColumn(tabs, 1); bar.Children.Add(tabs);
+            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 12, 0) };
+            updateBtn = Ui.Btn("Update", () => c.InstallUpdate()); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible;
             if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + c.PendingUpdate.Version.ToString(2);
-            foot.Children.Add(updateBtn);
-            foot.Children.Add(Ui.Muted("Hallow Guard " + Program.Version + " uses Microsoft Defender's engine - it isn't an antivirus of its own.", 11, 0));
-            DockPanel.SetDock(foot, Dock.Bottom); side.Children.Add(foot);
-            root.Children.Add(side);
-            // the page
-            var right = new DockPanel(); Grid.SetColumn(right, 1);
-            state = Ui.T("", 12, false, Ui.R("Muted")); state.Margin = new Thickness(28, 6, 28, 12); DockPanel.SetDock(state, Dock.Bottom); right.Children.Add(state);
-            content = new Border(); right.Children.Add(content);
-            root.Children.Add(right);
+            right.Children.Add(updateBtn);
+            var more = Ui.Ghost("More", null, true, "More - pages that don't fit, updates, the data folder, Windows Security");
+            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true; };
+            right.Children.Add(more);
+            var gear = new System.Windows.Controls.Primitives.ToggleButton { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", Padding = new Thickness(9), ToolTip = "Settings", Margin = new Thickness(0) };
+            gear.Click += (s, e) => Show("settings"); nav["settings"] = gear;
+            right.Children.Add(gear);
+            Grid.SetColumn(right, 2); bar.Children.Add(right);
+            var top = new Border { Child = bar, BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(0, 0, 0, 1) };
+            DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
+            // the status bar: background work on the left (a slim progress bar while something runs), messages, what Guard is
+            var sb = new DockPanel { Height = 30, Margin = new Thickness(18, 0, 18, 0) };
+            var who = Ui.Muted("Uses Microsoft Defender's engine - not an antivirus of its own  \u00B7  v" + Program.Version, 11); who.VerticalAlignment = VerticalAlignment.Center; who.TextWrapping = TextWrapping.NoWrap; who.Margin = new Thickness(16, 0, 0, 0);
+            DockPanel.SetDock(who, Dock.Right); sb.Children.Add(who);
+            work = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+            workBar = new ProgressBar { Width = 90, Height = 4, IsIndeterminate = !Snap.On, Value = 38, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+            workText = Ui.T("", 11.5, false, Ui.R("Text")); workText.VerticalAlignment = VerticalAlignment.Center; workText.TextWrapping = TextWrapping.NoWrap;
+            work.Children.Add(workBar); work.Children.Add(workText);
+            DockPanel.SetDock(work, Dock.Left); sb.Children.Add(work);
+            state = OneLine(Ui.T(state == null ? "" : state.Text, 11.5, false, Ui.R("Muted"))); state.VerticalAlignment = VerticalAlignment.Center; sb.Children.Add(state);
+            var bottom = new Border { Child = sb, BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(0, 1, 0, 0) };
+            DockPanel.SetDock(bottom, Dock.Bottom); root.Children.Add(bottom);
+            content = new Border(); root.Children.Add(content);
             Content = root;
             Show(page);
+        }
+        // the pages in tab order (id, name, the HUD's icon)
+        static readonly Tuple<string, string, string>[] Pages = { Tuple.Create("overview", "Overview", "shield-halved"), Tuple.Create("scan", "Scan", "magnifying-glass"), Tuple.Create("history", "History", "clock-rotate-left"),
+            Tuple.Create("network", "Network", "globe"), Tuple.Create("extensions", "Extensions", "puzzle-piece"), Tuple.Create("ransomware", "Ransomware", "lock"),
+            Tuple.Create("hardening", "Hardening", "user-shield"), Tuple.Create("leftovers", "Leftovers", "broom"), Tuple.Create("reports", "Reports", "chart-line"), Tuple.Create("settings", "Settings", "gear") };
+        TabStrip tabs; StackPanel work; ProgressBar workBar; TextBlock workText;
+        // v1.11: the More menu - the tabs that don't fit the window, then the rarer actions (also on the Settings page)
+        ContextMenu MoreMenu()
+        {
+            var m = new ContextMenu();
+            Func<string, string, Action, MenuItem> mi = (text, icon, act) => { var x = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, Ui.R("Text")) }; x.Click += (s, e) => act(); return x; };
+            if (tabs != null)
+                foreach (var h in tabs.Hidden)
+                {
+                    var id = (string)((FrameworkElement)h).Tag; var p = Pages.First(x => x.Item1 == id);
+                    m.Items.Add(mi(p.Item2, p.Item3, () => Show(id)));
+                }
+            if (m.Items.Count > 0) m.Items.Add(new Separator { Background = Ui.R("Line"), Margin = new Thickness(6, 4, 6, 4) });
+            m.Items.Add(mi("Check for updates", "arrows-rotate", () => c.CheckForUpdate(true)));
+            m.Items.Add(mi("Open data folder", "folder-open", () => { try { Directory.CreateDirectory(GuardSettings.Dir); System.Diagnostics.Process.Start("explorer.exe", "\"" + GuardSettings.Dir + "\""); } catch { } }));
+            m.Items.Add(mi("Windows Security", "shield-halved", () => c.RunFix("windowsdefender://threat")));
+            m.Items.Add(mi("Settings", "gear", () => Show("settings")));
+            return m;
+        }
+        // v1.11: the status bar's background work - a scan, the leftover hunt or a check - with a slim progress bar
+        void UpdateWork()
+        {
+            if (work == null || Look.IsHud) return;
+            string what = null;
+            if (c.Scanning && c.Current != null) { var j = c.Current; what = (j.Kind == "quick" ? "Quick scan" : j.Kind == "full" ? "Full scan" : j.Kind == "download" ? "Checking a download" : "Scanning a folder or file") + "  " + ElapsedText().Split('-')[0].Replace("Running for ", "").Trim(); }
+            else if (c.Hunting) what = "Looking at leftovers" + (string.IsNullOrEmpty(c.HuntStep) ? "..." : ": " + c.HuntStep);
+            else if (c.Checking) what = "Checking your PC...";
+            else if (c.HardReading) what = "Reading the hardening settings...";
+            else if (c.NetReading) what = "Reading the network...";
+            else if (c.ExtReading) what = "Looking at browser extensions...";
+            work.Visibility = what == null ? Visibility.Collapsed : Visibility.Visible;
+            if (what != null) workText.Text = what;
         }
         public void ShowUpdate(string label) { if (updateBtn != null) { updateBtn.Content = label; updateBtn.Visibility = Visibility.Visible; } }
         public void Say(string text) { if (state != null) state.Text = text; }
@@ -102,7 +154,12 @@ namespace HallowGuard
         public void Show(string p)
         {
             page = p;
-            foreach (var kv in nav) kv.Value.Tag = kv.Key == p ? "on" : null;
+            foreach (var kv in nav)
+            {
+                var tb = kv.Value as System.Windows.Controls.Primitives.ToggleButton;   // v1.11: the tabs and Settings' gear (Hallow look)
+                if (tb != null) tb.IsChecked = kv.Key == p; else kv.Value.Tag = kv.Key == p ? "on" : null;
+            }
+            if (tabs != null) tabs.InvalidateArrange();
             elapsed = null; Anim.Clear(); cyTick = null;
             FrameworkElement el;
             switch (p)
@@ -118,7 +175,9 @@ namespace HallowGuard
                 case "settings": el = SettingsPage(); break;
                 default: page = "overview"; el = Look.IsHud ? CyOverviewPage() : OverviewPage(); break;
             }
+            if (!Look.IsHud) el.MaxWidth = 1000;   // v1.11: a wide window keeps the page at a readable width, centred
             content.Child = new ScrollViewer { Content = el, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
+            UpdateWork();
             Anim.Update();
         }
 
@@ -126,15 +185,17 @@ namespace HallowGuard
         static StackPanel Page(string title, string sub)
         {
             if (Look.IsHud) return CyPage(title, sub);
-            var sp = new StackPanel { Margin = new Thickness(28, 22, 28, 12) };
-            sp.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
-            if (sub != null) sp.Children.Add(Ui.Muted(sub, 12.5, 14));
+            // v1.11: the Hallow look - a semibold title, the line under it muted, 24 px page margins
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 16) };
+            sp.Children.Add(new TextBlock { Text = title, FontSize = 22, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            if (sub != null) sp.Children.Add(Ui.Muted(sub, 12.5, 16)); else sp.Children.Add(new Border { Height = 8 });
             return sp;
         }
+        // v1.11: a card is a slightly lighter surface - no frame, 10 px corners
         static Border Card(UIElement child, double bottom = 10)
         {
             if (Look.IsHud) return Hud.Card(child, new Thickness(16, 12, 16, 12), bottom);
-            return new Border { Child = child, Background = Ui.R("Panel"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 0, bottom) };
+            return new Border { Child = child, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 0, bottom) };
         }
         static FrameworkElement Chip(string text, Brush color)
         {
@@ -191,7 +252,7 @@ namespace HallowGuard
             info.Children.Add(Ui.Muted(c.Checks == null ? "Reading Windows Security, system settings and your Hallow apps - nothing is changed." : (todo.Count == 0 ? "Everything Hallow Guard checks is in good shape." : "One score for the whole PC: Windows, your Hallow apps, the network and your browsers.") + (c.CheckedAt == null ? "" : "  Checked " + Score.Ago(c.CheckedAt, DateTime.Now) + "."), 12.5, 8));
             if (c.ScoreValue >= 0)
             {
-                var chips = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 12) };
+                var chips = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
                 chips.Children.Add(GroupChip("Windows", c.ScoreValue));
                 chips.Children.Add(GroupChip("Hallow apps", c.AppsValue));
                 chips.Children.Add(GroupChip("Network & browsers", c.MoreValue));
@@ -216,7 +277,7 @@ namespace HallowGuard
                     var num = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = StateBrush(ch.State), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center };
                     num.Child = new TextBlock { Text = i.ToString(), FontWeight = FontWeights.Bold, Foreground = Ui.OnStatus, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
                     DockPanel.SetDock(num, Dock.Left); row.Children.Add(num);
-                    var fb = FixButton(ch, true); DockPanel.SetDock(fb, Dock.Right); row.Children.Add(fb);
+                    var fb = FixButton(ch, Look.IsHud); DockPanel.SetDock(fb, Dock.Right); row.Children.Add(fb);   // v1.11: one accent per page (Quick scan)
                     var txt = new StackPanel();
                     txt.Children.Add(Ui.T(ch.Title + (ch.Penalty > 0 ? "   +" + ch.Penalty + (ch.Penalty == 1 ? " point" : " points") : ""), 13.5, true, null, 2));
                     txt.Children.Add(Ui.Muted(ch.Line, 12));
@@ -246,20 +307,21 @@ namespace HallowGuard
             sp.Children.Add(Ui.Muted("Hallow Guard only reads these. \"Open settings\" takes you to the right Windows page; nothing is changed behind your back.", 11.5, 0));
             return sp;
         }
-        static FrameworkElement SubHead(string text) { return Look.IsHud ? Section(text, null) : Ui.T(text, 14, true, null, 6); }
+        static FrameworkElement SubHead(string text) { return Section(text, null); }   // v1.11: the Hallow look's small section label too
         static int Rank(CheckState s) { return s == CheckState.Bad ? 0 : s == CheckState.Warn ? 1 : s == CheckState.Unknown ? 2 : s == CheckState.Info ? 3 : 4; }
         static IEnumerable<Check> Ordered(IEnumerable<Check> l) { return l.OrderBy(x => Rank(x.State)); }
         static FrameworkElement Section(string title, string sub)
         {
             if (Look.IsHud) return CySection(title, sub);
-            var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 8) };
-            p.Children.Add(new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Bottom });
-            if (sub != null) p.Children.Add(new TextBlock { Text = "   " + sub, FontSize = 12, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 2) });
+            // v1.11: a small UPPERCASE label in Muted, the note after it quieter still
+            var p = new WrapPanel { Margin = new Thickness(2, 16, 0, 8) };
+            p.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Ui.R("Muted"), VerticalAlignment = VerticalAlignment.Bottom });
+            if (sub != null) p.Children.Add(new TextBlock { Text = sub, FontSize = 11.5, Foreground = Ui.R("Muted"), Opacity = 0.85, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(10, 0, 0, 0) });
             return p;
         }
         static FrameworkElement GroupChip(string name, int? score)
         {
-            var b = new Border { CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 3, 10, 3), Background = Ui.R("Panel"), BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 8, 0) };
+            var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 4, 10, 4), Background = Ui.R("Panel"), Margin = new Thickness(0, 0, 8, 8) };
             var t = new TextBlock { FontSize = 12 };
             t.Inlines.Add(new System.Windows.Documents.Run(name + "  ") { Foreground = Ui.R("Muted") });
             t.Inlines.Add(new System.Windows.Documents.Run(score == null ? "-" : score.ToString()) { FontWeight = FontWeights.Bold, Foreground = score == null ? Ui.R("Muted") : ScoreBrush(score.Value) });
@@ -305,7 +367,7 @@ namespace HallowGuard
             {
                 var s = new StackPanel();
                 var h = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
-                var ic = Icons.Make(icon, 18, Ui.Accent); ic.Margin = new Thickness(0, 0, 9, 0); h.Children.Add(ic); h.Children.Add(Ui.T(title, 14.5, true));
+                var ic = Icons.Make(icon, 18, Ui.Hi); ic.Margin = new Thickness(0, 0, 9, 0); h.Children.Add(ic); h.Children.Add(Ui.T(title, 14.5, true));
                 s.Children.Add(h); s.Children.Add(Ui.Muted(text, 12, 10)); btn.HorizontalAlignment = HorizontalAlignment.Left; s.Children.Add(btn);
                 return Card(s, 0);
             };
@@ -320,7 +382,7 @@ namespace HallowGuard
             sp.Children.Add(grid);
             // drop target
             var drop = new Grid { Margin = new Thickness(0, 0, 0, 10), MinHeight = 74, AllowDrop = true, Background = Brushes.Transparent };
-            drop.Children.Add(new Rectangle { Stroke = Ui.R("Line"), StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 5, 4 }, RadiusX = 12, RadiusY = 12 });
+            drop.Children.Add(new Rectangle { Stroke = Ui.R("Line"), StrokeThickness = 1.5, StrokeDashArray = new DoubleCollection { 5, 4 }, RadiusX = 10, RadiusY = 10 });
             var dropRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var dic = Icons.Make("file-shield", 22, Ui.R("Muted")); dic.Margin = new Thickness(0, 0, 12, 0); dropRow.Children.Add(dic);
             var dt = Ui.T("Drop a file here to scan it", 13.5, false, Ui.R("Muted")); dt.VerticalAlignment = VerticalAlignment.Center; dropRow.Children.Add(dt);
@@ -362,7 +424,7 @@ namespace HallowGuard
             List<ScanRecord> scans; lock (c.S.Scans) scans = c.S.Scans.Take(8).ToList();
             if (scans.Count > 0)
             {
-                sp.Children.Add(Ui.T("Recent scans by Hallow Guard", 14, true, null, 6));
+                sp.Children.Add(Look.IsHud ? Ui.T("Recent scans by Hallow Guard", 14, true, null, 6) : Section("Recent scans by Hallow Guard", null));
                 foreach (var r in scans)
                 {
                     var row = new DockPanel { Margin = new Thickness(2, 0, 0, 5) };
@@ -554,6 +616,44 @@ namespace HallowGuard
             sp.Children.Add(Ui.Muted("Hallow Guard " + Program.Version + " is a friendly view on top of Microsoft Defender. It uses Defender's engine for every scan; it isn't an antivirus of its own and never switches Defender off, replaces it or changes its settings. Nothing is sent anywhere except a file's fingerprint to VirusTotal, when you ask for it with your own key.", 11.5, 6));
             sp.Children.Add(Ui.Muted("Icons: Font Awesome Free (CC BY 4.0).", 11, 0));
             return sp;
+        }
+    }
+
+    // v1.11: the page tabs on top - as many as fit, in order; the others go to the More menu (never the open one: it takes the
+    // place of the last tab that fits). Hidden tabs are placed outside the strip, which clips them.
+    public class TabStrip : Panel
+    {
+        public readonly List<UIElement> Hidden = new List<UIElement>();
+        protected override Size MeasureOverride(Size avail)
+        {
+            double w = 0, h = 0;
+            foreach (UIElement k in InternalChildren) { k.Measure(new Size(double.PositiveInfinity, avail.Height)); w += k.DesiredSize.Width; h = Math.Max(h, k.DesiredSize.Height); }
+            return new Size(double.IsInfinity(avail.Width) ? w : Math.Min(w, avail.Width), h);
+        }
+        protected override Size ArrangeOverride(Size size)
+        {
+            var kids = InternalChildren.Cast<UIElement>().ToList();
+            var show = Fit(kids.Select(k => k.DesiredSize.Width).ToList(), kids.FindIndex(k => k is System.Windows.Controls.Primitives.ToggleButton && ((System.Windows.Controls.Primitives.ToggleButton)k).IsChecked == true), size.Width);
+            Hidden.Clear(); double x = 0;
+            for (int i = 0; i < kids.Count; i++)
+            {
+                var w = kids[i].DesiredSize.Width;
+                if (show[i]) { kids[i].Arrange(new Rect(x, 0, w, size.Height)); x += w; }
+                else { kids[i].Arrange(new Rect(size.Width + 2000, 0, w, size.Height)); Hidden.Add(kids[i]); }
+            }
+            return size;
+        }
+        // which tabs show: the first ones that fit; the open one (index on, -1 = none) always, in place of the last ones before it
+        public static bool[] Fit(IList<double> widths, int on, double room)
+        {
+            var show = new bool[widths.Count]; double used = 0;
+            for (int i = 0; i < widths.Count && used + widths[i] <= room + 0.5; i++) { show[i] = true; used += widths[i]; }
+            if (on >= 0 && on < widths.Count && !show[on])
+            {
+                show[on] = true; used += widths[on];
+                for (int i = widths.Count - 1; i >= 0 && used > room + 0.5; i--) if (show[i] && i != on) { show[i] = false; used -= widths[i]; }
+            }
+            return show;
         }
     }
 

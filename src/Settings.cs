@@ -54,8 +54,10 @@ namespace HallowGuard
         [DataMember] public bool ReportNotify = true;
         [DataMember] public string LastReportWeek;
         [DataMember] public string LastReportNotified;
-        // v1.4: the look. v1.7: "console" (default), "classic" (the 1.3 look) or "cyberblue"; a saved "cyber" becomes "console"
-        [DataMember] public string Look = HallowGuard.Look.ConsoleName;
+        // v1.4: the look. v1.7: "console", "classic" or "cyberblue"; a saved "cyber" becomes "console". v1.11: "classic" is the
+        // Hallow look (the calm Hallow Hub layout) and the default; LookV 2 = saved by 1.11 or later (see Fix)
+        [DataMember] public string Look = HallowGuard.Look.ClassicName;
+        [DataMember] public int LookV = 2;
         // v1.8: light or dark - "follow" (Hallow's switch in theme.json, the default), "light" or "dark"
         [DataMember] public string Mode = HallowGuard.Mode.Follow;
         // v1.10: a quiet note when Controlled folder access blocks an app (off by default); the newest block already noted / skipped
@@ -63,7 +65,7 @@ namespace HallowGuard
         [DataMember] public string CfaSeenUpTo;
         [DataMember] public string LastCfaNote;
 
-        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; WeeklyReminder = true; AwayEvery = "weekly"; ReportNotify = true; Look = HallowGuard.Look.ConsoleName; Mode = HallowGuard.Mode.Follow; }
+        [OnDeserializing] void Defaults(StreamingContext c) { UseHallowIcon = true; UseHallowAccent = true; WeeklyReminder = true; AwayEvery = "weekly"; ReportNotify = true; Look = HallowGuard.Look.ClassicName; LookV = 0; Mode = HallowGuard.Mode.Follow; }
 
         public static GuardSettings Load()
         {
@@ -84,6 +86,9 @@ namespace HallowGuard
             if (Scans == null) Scans = new List<ScanRecord>();
             if (AwayEvery != "daily") AwayEvery = "weekly";
             Look = HallowGuard.Look.Normalize(Look);
+            // v1.11: Hallow console was the default from 1.7 to 1.10 (saved whether or not it was picked), so a settings file from
+            // before 1.11 moves to the new default Hallow look once; Settings > Look still offers Hallow console and Cyber blue
+            if (LookV < 2) { if (Look == HallowGuard.Look.ConsoleName) Look = HallowGuard.Look.ClassicName; LookV = 2; }
             Mode = HallowGuard.Mode.Own(Mode);
             Scans.RemoveAll(x => x == null);
             if (Scans.Count > 30) Scans.RemoveRange(30, Scans.Count - 30);

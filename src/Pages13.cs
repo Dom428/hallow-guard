@@ -68,7 +68,8 @@ namespace HallowGuard
             var how = Ui.Muted("How often:", 12, 0); how.VerticalAlignment = VerticalAlignment.Center; how.Margin = new Thickness(0, 0, 10, 0); every.Children.Add(how);
             foreach (var opt in new[] { "daily", "weekly" })
             {
-                var o = opt; var b = Ui.Btn(o == "daily" ? "Once a day" : "Once a week", () => { c.SetAway(c.S.AwayScan, o); Show("settings"); }, c.S.AwayEvery == o);
+                var o = opt; var label = o == "daily" ? "Once a day" : "Once a week"; Action pick = () => { c.SetAway(c.S.AwayScan, o); Show("settings"); };
+                var b = Look.IsHud ? (Control)Ui.Btn(label, pick, c.S.AwayEvery == o) : Ui.Pill(label, c.S.AwayEvery == o, pick);   // v1.11: a quiet pill in the Hallow look
                 b.IsEnabled = c.S.AwayScan; every.Children.Add(b);
             }
             s.Children.Add(every);

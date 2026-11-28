@@ -25,6 +25,11 @@ namespace HallowGuard
             { "Restore", "rotate-left" }, { "Open Startup apps", "arrow-up-right-from-square" }, { "Start the hunt", "broom" }, { "Look again", "broom" }, { "Looking...", "broom" },
             { "Refresh", "arrows-rotate" }, { "Loading...", "arrows-rotate" }, { "Save key", "key" }, { "Remove key", "xmark" }, { "Get a free key", "globe" },
             { "Check for updates", "arrows-rotate" }, { "Open data folder", "folder-open" }, { "Show details", "eye" }, { "Open folder", "folder-open" }, { "OK", "check" },
+            { "More", "ellipsis" }, { "Settings", "gear" },   // v1.11: the top bar's icon buttons (Tag="icon")
+        };
+        // v1.11: drawn here, not from Font Awesome (Icons.g.cs is generated): the More menu's three dots, in the same 448 x 512 box
+        static readonly Dictionary<string, string> Own = new Dictionary<string, string> {
+            { "ellipsis", "M0 0L0 0M448 512L448 512M8,256 A56,56 0 1 1 120,256 A56,56 0 1 1 8,256 Z M168,256 A56,56 0 1 1 280,256 A56,56 0 1 1 168,256 Z M328,256 A56,56 0 1 1 440,256 A56,56 0 1 1 328,256 Z" },
         };
         static readonly string[][] Prefixes = { new[] { "Update to", "download" } };
         public static string ForLabel(string label)
@@ -41,7 +46,7 @@ namespace HallowGuard
             Geometry g;
             if (!cache.TryGetValue(name, out g))
             {
-                string d; if (!Data.TryGetValue(name, out d)) return null;
+                string d; if (!Data.TryGetValue(name, out d) && !Own.TryGetValue(name, out d)) return null;
                 g = Geometry.Parse(d); g.Freeze(); cache[name] = g;
             }
             return g;

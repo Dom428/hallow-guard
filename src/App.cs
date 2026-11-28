@@ -18,14 +18,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
 [assembly: AssemblyDescription("A friendly safety center on top of Microsoft Defender")]
-[assembly: AssemblyVersion("1.10.0.0")]
-[assembly: AssemblyFileVersion("1.10.0.0")]
+[assembly: AssemblyVersion("1.11.0.0")]
+[assembly: AssemblyFileVersion("1.11.0.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.10";
+        public const string Version = "1.11";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -88,13 +88,15 @@ namespace HallowGuard
         // v1.7: every look - Hallow console (the default) in the folder itself, Hallow classic in <folder>\classic, Cyber blue in
         // <folder>\cyberblue
         // v1.8: and both modes - the light versions of Hallow console and Hallow classic in <folder>\light and <folder>\classic-light
+        // v1.11: the Hallow look (the default) in the folder itself and in <folder>\light; Hallow console in <folder>\console and
+        // <folder>\console-light; Cyber blue as before
         static void SnapAll(string dir)
         {
-            LoadTheme(Application.Current, HallowGuard.Look.ConsoleName, false); SnapSet(dir);
-            LoadTheme(Application.Current, HallowGuard.Look.ClassicName, false); SnapSet(Path.Combine(dir, "classic"));
+            LoadTheme(Application.Current, HallowGuard.Look.ClassicName, false); SnapSet(dir);
+            LoadTheme(Application.Current, HallowGuard.Look.ConsoleName, false); SnapSet(Path.Combine(dir, "console"));
             LoadTheme(Application.Current, HallowGuard.Look.CyberBlueName, false); SnapSet(Path.Combine(dir, "cyberblue"));
-            LoadTheme(Application.Current, HallowGuard.Look.ConsoleName, true); SnapSet(Path.Combine(dir, "light"));
-            LoadTheme(Application.Current, HallowGuard.Look.ClassicName, true); SnapSet(Path.Combine(dir, "classic-light"));
+            LoadTheme(Application.Current, HallowGuard.Look.ClassicName, true); SnapSet(Path.Combine(dir, "light"));
+            LoadTheme(Application.Current, HallowGuard.Look.ConsoleName, true); SnapSet(Path.Combine(dir, "console-light"));
             LoadTheme(Application.Current, HallowGuard.Look.CyberBlueName, true); SnapSet(Path.Combine(dir, "cyberblue-light"));   // must look the same as cyberblue
         }
         static void SnapSet(string dir)
@@ -110,6 +112,8 @@ namespace HallowGuard
             foreach (var page in new[] { "overview", "scan", "history", "network", "extensions", "ransomware", "hardening", "leftovers", "reports", "settings" })
             { w.Show(page); Snap.Save(w, Path.Combine(dir, page + ".png"), 1040, 720); }
             w.Show("overview"); Snap.Save(w, Path.Combine(dir, "overview-full.png"), 1040, 0);
+            // v1.11: the narrowest window (900 px): the tabs that don't fit go to the More menu, the open one always shows
+            foreach (var page in new[] { "overview", "reports", "settings" }) { w.Show(page); Snap.Save(w, Path.Combine(dir, page + "-narrow.png"), 900, 620); }
             foreach (var page in new[] { "network", "extensions", "ransomware", "hardening" }) { w.Show(page); Snap.Save(w, Path.Combine(dir, page + "-full.png"), 1040, 0); }
             c.Names = FakeExtras.Names(); w.Show("network"); Snap.Save(w, Path.Combine(dir, "network-names.png"), 1040, 720); c.Names = new Dictionary<string, string>();
             c.SetFamily(FakeFamily.NoneInstalled()); w.Show("overview"); Snap.Save(w, Path.Combine(dir, "overview-no-apps.png"), 1040, 0);

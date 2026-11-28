@@ -20,19 +20,21 @@ namespace HallowGuard
 {
     public static class Look
     {
+        // v1.11: "classic" (the saved name is kept) is now the Hallow look - the calm Hallow Hub 2.28 layout: text tabs on top,
+        // quiet buttons, cards without frames, slim scroll bars and a slim status bar - and the default. The HUD looks stay as choices.
         public const string ConsoleName = "console", ClassicName = "classic", CyberBlueName = "cyberblue";
-        public static string Current = ConsoleName;
-        // the HUD layout (radar, brackets, console...): Hallow console and Cyber blue; Hallow classic is the plain 1.3 layout
+        public static string Current = ClassicName;
+        // the HUD layout (radar, brackets, console...): Hallow console and Cyber blue; the Hallow look is the plain, calm layout
         public static bool IsHud { get { return Current != ClassicName; } }
         public static bool IsCyberBlue { get { return Current == CyberBlueName; } }
-        // "classic" and "cyberblue" are kept; anything else - including the 1.4-1.6 "cyber" (the default then, never a deliberate
-        // choice of cyan) - is the default Hallow console
+        // "console", "cyberblue" and "classic" are kept (a 1.4-1.6 "cyber" is Hallow console, as since 1.7); nothing or anything
+        // else is the default Hallow look
         public static string Normalize(string s)
         {
             var v = s == null ? "" : s.Trim().ToLowerInvariant().Replace(" ", "").Replace("-", "");
-            return v == ClassicName ? ClassicName : v == CyberBlueName ? CyberBlueName : ConsoleName;
+            return v == ConsoleName || v == "cyber" ? ConsoleName : v == CyberBlueName ? CyberBlueName : ClassicName;
         }
-        public static string Label(string look) { look = Normalize(look); return look == ClassicName ? "Hallow classic" : look == CyberBlueName ? "Cyber blue" : "Hallow console"; }
+        public static string Label(string look) { look = Normalize(look); return look == ClassicName ? "Hallow" : look == CyberBlueName ? "Cyber blue" : "Hallow console"; }
     }
 
     // ---------------- the animation gate

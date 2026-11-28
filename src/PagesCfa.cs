@@ -28,7 +28,7 @@ namespace HallowGuard
             var apps = c.BlockedApps ?? new List<BlockedApp>();
             var read = c.Blocks;
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-            var allow = Ui.Btn("Allow in Windows Security", () => c.RunFix(CfaBlocks.AllowPage), apps.Count > 0 || (read != null && !read.Readable),
+            var allow = Ui.Btn("Allow in Windows Security", () => c.RunFix(CfaBlocks.AllowPage), (full || Look.IsHud) && (apps.Count > 0 || (read != null && !read.Readable)),   // v1.11: on the Overview the accent stays for Quick scan
                 "Opens Windows Security > Ransomware protection > Allow an app through Controlled folder access. Windows asks for admin; Hallow Guard never adds apps itself.");
             allow.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(allow, Dock.Right); head.Children.Add(allow);
             bool problem = read != null && !read.Readable;
@@ -46,7 +46,7 @@ namespace HallowGuard
             {
                 if (!full && shown >= CardRows) break;
                 shown++;
-                sp.Children.Add(Look.IsHud ? Hud.Divider(9, 9) : (UIElement)new Border { Height = 1, Background = Ui.R("Line"), Margin = new Thickness(0, 9, 0, 9) });
+                sp.Children.Add(Look.IsHud ? Hud.Divider(9, 9) : (UIElement)new Border { Height = 0, Margin = new Thickness(0, 7, 0, 7) });   // v1.11: space, not a line
                 sp.Children.Add(BlockedRow(a));
             }
             if (apps.Count > shown) sp.Children.Add(Ui.Muted("and " + (apps.Count - shown) + " more on the Ransomware page", 12, 0));

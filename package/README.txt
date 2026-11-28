@@ -8,6 +8,14 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.11
+- A cleaner, calmer look matching Hallow Hub: the pages as text tabs on top, a More
+  menu (pages that don't fit, updates, data folder, Windows Security) and Settings on
+  the right, quiet buttons with one accent per page, cards without frames, slim scroll
+  bars and a slim status bar for scans and checks. It's the new default look; Hallow
+  console and Cyber blue are still in Settings > Look. Light and dark both.
+- Visual only: no check, score, scan or protection setting changed.
+
 WHAT'S NEW IN 1.10
 - Recently blocked by Ransomware protection: when Windows says "Unauthorized changes
   blocked", Guard now shows which apps Controlled folder access blocked in the last 14
