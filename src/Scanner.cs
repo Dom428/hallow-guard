@@ -96,7 +96,7 @@ namespace HallowGuard
                 int exit = -1;
                 try
                 {
-                    if (exe == null || !File.Exists(exe)) throw new Exception("Microsoft Defender's scanner (MpCmdRun.exe) wasn't found on this PC.");
+                    if (exe == null || !File.Exists(exe)) throw new Exception("The scan engine wasn't found on this PC. Details: Microsoft Defender's MpCmdRun.exe is missing.");
                     var psi = new ProcessStartInfo(exe, MpCmd.Args(Kind, Target)) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.Default };
                     p = Process.Start(psi);
                     if (Low) try { p.PriorityClass = ProcessPriorityClass.Idle; } catch { }
@@ -112,7 +112,7 @@ namespace HallowGuard
                 {
                     int n; List<string> names; lock (Lines) Result = MpCmd.Parse(exit, Lines, out n, out names);
                     Threats = n; Names = names;
-                    if (Result == "error") Error = "Defender's scanner stopped with code " + exit + (exit == 5 ? " (it may need admin for this location)" : "") + ".";
+                    if (Result == "error") Error = "The scan engine stopped with code " + exit + (exit == 5 ? " (it may need admin for this location)" : "") + ".";
                 }
                 Done = true;
                 var f = Finished; if (f != null) f(this);

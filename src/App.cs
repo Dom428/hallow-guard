@@ -17,15 +17,15 @@ using WF = System.Windows.Forms;
 
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
-[assembly: AssemblyDescription("A friendly safety center on top of Microsoft Defender")]
-[assembly: AssemblyVersion("1.11.0.0")]
-[assembly: AssemblyFileVersion("1.11.0.0")]
+[assembly: AssemblyDescription("A friendly safety center on top of Windows' built-in protection")]
+[assembly: AssemblyVersion("1.11.1.0")]
+[assembly: AssemblyFileVersion("1.11.1.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.11";
+        public const string Version = "1.11.1";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -594,7 +594,7 @@ namespace HallowGuard
                 return "A scan is already running.";
             }
             var exe = MpCmd.Find();
-            if (exe == null) return "Microsoft Defender's scanner (MpCmdRun.exe) wasn't found. Is Defender installed?";
+            if (exe == null) return "The scan engine wasn't found on this PC. Details: Microsoft Defender's MpCmdRun.exe is missing - is Defender installed?";
             if ((kind == "custom" || kind == "download") && (string.IsNullOrEmpty(target) || !(File.Exists(target) || Directory.Exists(target)))) return "That file or folder isn't there.";
             var job = new ScanJob(exe, kind, target) { Away = awayScan, Low = awayScan };
             job.Finished += j => ui.BeginInvoke(new Action(() => ScanFinished(j)));
@@ -608,7 +608,7 @@ namespace HallowGuard
             var rec = j.Record(); S.AddScan(rec); S.Save();
             var what = j.Away ? "The quick scan while you were away" : j.Kind == "quick" ? "Quick scan" : j.Kind == "full" ? "Full scan" : j.Kind == "download" ? "Download check" : "Scan of " + Path.GetFileName(j.Target.TrimEnd('\\'));
             if (j.Result == "clean") LastScanMessage = what + " finished - nothing found.";
-            else if (j.Result == "threats") LastScanMessage = what + ": Defender found " + j.Threats + (j.Threats == 1 ? " threat" : " threats") + (j.Names.Count > 0 ? " (" + string.Join(", ", j.Names) + ")" : "") + ". Defender has dealt with it - see History.";
+            else if (j.Result == "threats") LastScanMessage = what + ": found " + j.Threats + (j.Threats == 1 ? " threat" : " threats") + (j.Names.Count > 0 ? " (" + string.Join(", ", j.Names) + ")" : "") + ". Built-in protection has dealt with it - see History.";
             else if (j.Result == "cancelled") LastScanMessage = j.Away ? what + " stopped (" + (awayStopWhy ?? "cancelled") + "). It tries again the next time you're away." : what + " cancelled.";
             else LastScanMessage = what + " didn't finish: " + j.Error;
             Log("scan done " + j.Kind + " " + j.Result);
@@ -618,7 +618,7 @@ namespace HallowGuard
             }
             if (j.Result == "threats")
             {
-                Notify("Hallow Guard found something", (j.Kind == "download" ? Path.GetFileName(j.Target) + ": " : what + ": ") + "Defender found " + (j.Names.Count > 0 ? j.Names[0] : "a threat") + ". Open Hallow Guard > History.");
+                Notify("Hallow Guard found something", (j.Kind == "download" ? Path.GetFileName(j.Target) + ": " : what + ": ") + "found " + (j.Names.Count > 0 ? j.Names[0] : "a threat") + ". Open Hallow Guard > History.");
                 RefreshThreats();
             }
             else if (j.Kind != "download" && !j.Away && main == null && j.Result != "cancelled") Notify("Hallow Guard", LastScanMessage);

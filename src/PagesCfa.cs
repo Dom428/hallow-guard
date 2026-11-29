@@ -32,13 +32,13 @@ namespace HallowGuard
                 "Opens Windows Security > Ransomware protection > Allow an app through Controlled folder access. Windows asks for admin; Hallow Guard never adds apps itself.");
             allow.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(allow, Dock.Right); head.Children.Add(allow);
             bool problem = read != null && !read.Readable;
-            var title = read == null ? "Checking what Ransomware protection blocked..." : problem ? "Recently blocked apps: can't read Defender's log" : CfaBlocks.Headline(apps);
+            var title = read == null ? "Checking what Ransomware protection blocked..." : problem ? "Recently blocked apps: can't read the protection log" : CfaBlocks.Headline(apps);
             var color = problem ? Ui.Info : apps.Count == 0 ? Ui.Green : apps.Any(a => a.Trust == "check") ? Ui.Amber : Ui.Info;
             var ht = new StackPanel();
             ht.Children.Add(IconRow(problem ? "circle-info" : apps.Count == 0 ? "circle-check" : "lock", color, title, 14.5));
             if (problem) ht.Children.Add(Ui.Muted(CfaBlocks.ProblemText(read), 12.5, 0));
             else if (read != null && apps.Count == 0) ht.Children.Add(Ui.Muted("Nothing in the last " + CfaBlocks.Days + " days. When Controlled folder access stops an app from changing a protected folder, it's listed here.", 12.5, 0));
-            else if (apps.Count > 0) ht.Children.Add(Ui.Muted("In the last " + CfaBlocks.Days + " days, from Microsoft Defender's own log. Nothing was lost - each change was stopped until you allow the app.", 12.5, 0));
+            else if (apps.Count > 0) ht.Children.Add(Ui.Muted("In the last " + CfaBlocks.Days + " days, from Windows' own protection log. Nothing was lost - each change was stopped until you allow the app.", 12.5, 0));
             head.Children.Add(ht);
             sp.Children.Add(head);
             int shown = 0;
@@ -74,7 +74,7 @@ namespace HallowGuard
             }
             else if (!trusted && Snap.On)
             {
-                var sb = Ui.Btn("Scan with Defender", () => { }); sb.VerticalAlignment = VerticalAlignment.Center; sb.Margin = new Thickness(12, 0, 0, 0); DockPanel.SetDock(sb, Dock.Right); row.Children.Add(sb);
+                var sb = Ui.Btn("Scan this file", () => { }); sb.VerticalAlignment = VerticalAlignment.Center; sb.Margin = new Thickness(12, 0, 0, 0); DockPanel.SetDock(sb, Dock.Right); row.Children.Add(sb);
             }
             var txt = new StackPanel();
             var hd = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 2) };

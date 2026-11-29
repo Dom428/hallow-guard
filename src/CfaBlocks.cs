@@ -193,13 +193,13 @@ namespace HallowGuard
         // the explanation when the log can't be read (a standard account on some PCs, or Defender isn't the antivirus)
         public static string ProblemText(CfaBlockRead r)
         {
-            if (r == null) return "Checking Defender's log...";
+            if (r == null) return "Checking the protection log...";
             if (r.Readable) return null;
             if (r.Problem == "denied")
-                return "Windows doesn't let this account read Microsoft Defender's log, so Hallow Guard can't list what Ransomware protection blocked. Guard won't ask for admin just to read it. Windows Security keeps its own list: open it with the button, click Yes on the Windows prompt, then Add an allowed app > Recently blocked apps.";
+                return "Windows doesn't let this account read the protection log, so Hallow Guard can't list what Ransomware protection blocked. Guard won't ask for admin just to read it. Windows Security keeps its own list: open it with the button, click Yes on the Windows prompt, then Add an allowed app > Recently blocked apps.";
             if (r.Problem == "missing")
-                return "Microsoft Defender's log isn't on this PC (another antivirus may be in charge), so there's nothing to list here. Windows Security shows what Ransomware protection blocked, if it's on.";
-            return "Couldn't read Microsoft Defender's log just now" + (r.Problem != null && r.Problem.StartsWith("error: ") ? " (" + r.Problem.Substring(7) + ")" : "") + ". Windows Security keeps its own list under Ransomware protection > Allow an app > Recently blocked apps.";
+                return "The built-in protection log isn't on this PC (another antivirus may be in charge), so there's nothing to list here. Windows Security shows what Ransomware protection blocked, if it's on.";
+            return "Couldn't read the protection log just now" + (r.Problem != null && r.Problem.StartsWith("error: ") ? " (" + r.Problem.Substring(7) + ")" : "") + ". Windows Security keeps its own list under Ransomware protection > Allow an app > Recently blocked apps.";
         }
 
         // ---- the optional quiet note (off by default). Held while a game or full-screen app runs; at most one every 10 minutes;

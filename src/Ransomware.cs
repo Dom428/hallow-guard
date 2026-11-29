@@ -69,7 +69,7 @@ namespace HallowGuard
         {
             const string title = "Ransomware protection";
             var ch = new Check { Id = "cfa", Title = title, FixLabel = "Show me", FixAction = "page:ransomware" };
-            if (otherAv != null && otherAv.Count > 0) { ch.State = CheckState.Info; ch.Line = "Controlled folder access is part of Microsoft Defender. " + otherAv[0] + " protects this PC instead - check its own ransomware shield."; ch.FixLabel = null; ch.FixAction = null; return ch; }
+            if (otherAv != null && otherAv.Count > 0) { ch.State = CheckState.Info; ch.Line = "Controlled folder access is part of Windows' built-in protection. " + otherAv[0] + " protects this PC instead - check its own ransomware shield."; ch.FixLabel = null; ch.FixAction = null; return ch; }
             if (c == null || !c.Read || c.Mode == null) { ch.State = CheckState.Unknown; ch.Line = "Couldn't read whether Controlled folder access is on. Windows Security shows it."; return ch; }
             if (c.Mode == 1) { ch.State = CheckState.Good; ch.Line = "Controlled folder access is on - apps Windows doesn't trust can't change files in your protected folders." + (c.Protected.Count > 0 ? " " + c.Protected.Count + " extra " + (c.Protected.Count == 1 ? "folder" : "folders") + " protected." : ""); return ch; }
             if (c.Mode == 2 || c.Mode == 4) { ch.State = CheckState.Warn; ch.Penalty = AuditPoints; ch.Line = "Controlled folder access is in audit mode: it only notes what it would have blocked. Switch it on to stop ransomware from changing your files."; return ch; }

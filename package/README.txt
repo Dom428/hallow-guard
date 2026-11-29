@@ -8,6 +8,10 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.11.1
+- Cleaner wording: Hallow's own names on everyday screens; the parts that power it are
+  listed under Settings > About
+
 WHAT'S NEW IN 1.11
 - A cleaner, calmer look matching Hallow Hub: the pages as text tabs on top, a More
   menu (pages that don't fit, updates, data folder, Windows Security) and Settings on

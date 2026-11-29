@@ -59,11 +59,11 @@ namespace HallowGuard
                 case "Adware": return "Software that shows unwanted ads.";
                 case "Spyware": return "Software that watches what you do and sends it somewhere.";
                 case "Password stealer": return "Malware that tries to steal saved passwords and logins. Change important passwords from a clean device.";
-                case "Suspicious behaviour": return "Defender saw a program act like malware (rather than recognising the file itself).";
+                case "Suspicious behaviour": return "The scan engine saw a program act like malware (rather than recognising the file itself).";
                 case "Browser hijacker": return "Software that changes your browser's home page, search engine or settings without asking.";
                 case "Bundler": return "An installer that sneaks extra programs onto the PC.";
             }
-            return "Something Defender recognises as harmful.";
+            return "Something the scan engine recognises as harmful.";
         }
         // ThreatStatusID / CleaningActionID -> what happened, in plain words
         public static string ActionText(int status, int action, bool ok)
@@ -75,22 +75,22 @@ namespace HallowGuard
                 case 4: return "Removed from the PC.";
                 case 5: return "Allowed - someone chose to let it run on this PC.";
                 case 6: return "Blocked from running.";
-                case 102: return "Defender couldn't quarantine it - open Windows Security to deal with it.";
-                case 103: return "Defender couldn't remove it - open Windows Security to deal with it.";
+                case 102: return "Couldn't quarantine it - open Windows Security to deal with it.";
+                case 103: return "Couldn't remove it - open Windows Security to deal with it.";
                 case 104: return "Allowing it failed.";
-                case 105: return "Abandoned - the file was gone before Defender could act.";
-                case 107: return "Defender couldn't block it - open Windows Security to deal with it.";
+                case 105: return "Abandoned - the file was gone before it could be dealt with.";
+                case 107: return "Couldn't block it - open Windows Security to deal with it.";
                 case 1:
                     switch (action)
                     {
-                        case 2: return ok ? "Quarantined - locked away where it can't run." : "Defender tried to quarantine it but couldn't - open Windows Security.";
-                        case 3: return ok ? "Removed from the PC." : "Defender tried to remove it but couldn't - open Windows Security.";
+                        case 2: return ok ? "Quarantined - locked away where it can't run." : "Tried to quarantine it but couldn't - open Windows Security.";
+                        case 3: return ok ? "Removed from the PC." : "Tried to remove it but couldn't - open Windows Security.";
                         case 6: return "Allowed - someone chose to let it run on this PC.";
                         case 10: return "Blocked from running.";
                     }
                     return "Found - waiting for you to choose what to do in Windows Security.";
             }
-            return ok ? "Handled by Defender." : "Defender couldn't finish handling it - open Windows Security.";
+            return ok ? "Handled by built-in protection." : "Couldn't finish handling it - open Windows Security.";
         }
         // "file:_C:\x\y.exe" / "containerfile:_..." / "process:_pid:12,ProcessStart:..." -> the path part
         public static string CleanResource(string r)
@@ -130,8 +130,8 @@ namespace HallowGuard
                     }
             }
             catch (UnauthorizedAccessException) { error = "Windows only shows the threat history to administrators here. Windows Security's Protection history shows it."; }
-            catch (ManagementException e) { error = e.ErrorCode == ManagementStatus.AccessDenied ? "Windows only shows the threat history to administrators here. Windows Security's Protection history shows it." : "Couldn't read Defender's threat history (" + e.ErrorCode + ")."; }
-            catch (Exception e) { error = "Couldn't read Defender's threat history: " + e.Message; }
+            catch (ManagementException e) { error = e.ErrorCode == ManagementStatus.AccessDenied ? "Windows only shows the threat history to administrators here. Windows Security's Protection history shows it." : "Couldn't read the threat history. Details: error " + e.ErrorCode + "."; }
+            catch (Exception e) { error = "Couldn't read the threat history. Details: " + e.Message; }
             return list.OrderByDescending(x => x.When ?? DateTime.MinValue).ToList();
         }
         static int ToInt(object v) { try { return v == null ? 0 : Convert.ToInt32(v); } catch { return 0; } }

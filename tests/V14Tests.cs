@@ -114,7 +114,7 @@ namespace HallowGuard.Tests
             j.Lines.Add("Scan starting..."); j.Times.Add(start.AddSeconds(1)); j.Lines.Add(""); j.Times.Add(start.AddSeconds(2));
             var l = MainWindow.ConsoleLines(j, start.AddMinutes(9).AddSeconds(5));
             Ok(l[0].Item2 == "GUARD" && l[0].Item3.Contains("MpCmdRun.exe") && l[0].Item3.Contains("4.18.25090.3002") && l[1].Item3.Contains("-Scan -ScanType 2"), "console: the engine and the exact MpCmdRun arguments first");
-            Ok(l.Count(x => x.Item2 == "DEFENDER") == 1 && l.Any(x => x.Item2 == "DEFENDER" && x.Item3 == "Scan starting..." && x.Item1 == start.AddSeconds(1)), "console: MpCmdRun's lines with the time they came (empty ones left out)");
+            Ok(l.Count(x => x.Item2 == "ENGINE") == 1 && l.Any(x => x.Item2 == "ENGINE" && x.Item3 == "Scan starting..." && x.Item1 == start.AddSeconds(1)), "console: MpCmdRun's lines with the time they came (empty ones left out)");
             var beats = l.Where(x => x.Item3.StartsWith("scanner still running")).ToList();
             Ok(beats.Count == 6 && beats.Last().Item3.EndsWith("00:09:00") && beats.First().Item3.EndsWith("00:04:00"), "console: a heartbeat a minute, the last six");
             Ok(l.Zip(l.Skip(1), (a, b) => a.Item1 <= b.Item1).All(x => x), "console: in time order");

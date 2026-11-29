@@ -73,7 +73,7 @@ namespace HallowGuard
                 b.IsEnabled = c.S.AwayScan; every.Children.Add(b);
             }
             s.Children.Add(every);
-            s.Children.Add(Ui.Muted("Off by default. When you've been away from the mouse and keyboard for 10 minutes, no game or full-screen app is running, the PC is plugged in and there's been no scan for a day (or a week), Hallow Guard asks Microsoft Defender for a quick scan at low priority. It stops as soon as you come back or a game starts, and tries again later. You only hear from it if something is found.", 11.5, 6));
+            s.Children.Add(Ui.Muted("Off by default. When you've been away from the mouse and keyboard for 10 minutes, no game or full-screen app is running, the PC is plugged in and there's been no scan for a day (or a week), Hallow Guard asks the built-in scan engine for a quick scan at low priority. It stops as soon as you come back or a game starts, and tries again later. You only hear from it if something is found.", 11.5, 6));
             if (c.S.AwayScan)
             {
                 var last = c.LastAwayScan();
@@ -149,10 +149,10 @@ namespace HallowGuard
             if (sc != null)
             {
                 int total = J.Int(sc, "total") ?? 0, aw = J.Int(sc, "away") ?? 0, bad = J.Int(sc, "withThreats") ?? 0;
-                line("magnifying-glass", total == 0 ? "No scans by Hallow Guard." + (J.Str(sc, "defenderQuick") != null ? " Defender scanned on its own." : "") : Plural(total, "scan", "scans") + (aw > 0 ? " (" + aw + " while you were away)" : "") + (bad > 0 ? ", " + bad + " found something" : ", nothing found"), bad > 0 ? Ui.Red : Ui.R("Text"));
+                line("magnifying-glass", total == 0 ? "No scans by Hallow Guard." + (J.Str(sc, "defenderQuick") != null ? " Built-in protection scanned on its own." : "") : Plural(total, "scan", "scans") + (aw > 0 ? " (" + aw + " while you were away)" : "") + (bad > 0 ? ", " + bad + " found something" : ", nothing found"), bad > 0 ? Ui.Red : Ui.R("Text"));
             }
             var th = J.Get(r, "threats");
-            if (th != null) { var n = Convert.ToInt32(th); line("shield-virus", n == 0 ? "Defender found no threats." : "Defender found " + Plural(n, "threat", "threats") + " - see History.", n == 0 ? Ui.Green : Ui.Red); }
+            if (th != null) { var n = Convert.ToInt32(th); line("shield-virus", n == 0 ? "No threats found." : "Found " + Plural(n, "threat", "threats") + " - see History.", n == 0 ? Ui.Green : Ui.Red); }
             var ch = J.Dict(r, "changes");
             if (ch != null)
             {

@@ -67,26 +67,26 @@ namespace HallowGuard
             bool other = f.OtherAv.Count > 0;
             const string threatSettings = "windowsdefender://threatsettings";
             // antivirus
-            if (other) r.Add(C("av", "Antivirus", CheckState.Info, 0, string.Join(", ", f.OtherAv) + " protects this PC, so Microsoft Defender steps back (passive mode). That's fine - two antivirus programs at once would get in each other's way."));
-            else if (!f.DefenderRead || f.AvEnabled == null) r.Add(C("av", "Antivirus", CheckState.Unknown, 0, "Couldn't read Microsoft Defender's status. Windows Security shows it.", "Open settings", "windowsdefender://threat"));
-            else if (f.AvEnabled == true) r.Add(C("av", "Antivirus", CheckState.Good, 0, "Microsoft Defender Antivirus is on."));
-            else r.Add(C("av", "Antivirus", CheckState.Bad, 30, "Microsoft Defender Antivirus is off and no other antivirus is registered. This PC isn't protected against malware." + (f.OtherAvOff.Count > 0 ? " (" + string.Join(", ", f.OtherAvOff) + " is installed but switched off or out of date.)" : ""), "Open settings", threatSettings));
+            if (other) r.Add(C("av", "Antivirus", CheckState.Info, 0, string.Join(", ", f.OtherAv) + " protects this PC, so Windows' built-in antivirus steps back (passive mode). That's fine - two antivirus programs at once would get in each other's way."));
+            else if (!f.DefenderRead || f.AvEnabled == null) r.Add(C("av", "Antivirus", CheckState.Unknown, 0, "Couldn't read the built-in antivirus status. Windows Security shows it.", "Open settings", "windowsdefender://threat"));
+            else if (f.AvEnabled == true) r.Add(C("av", "Antivirus", CheckState.Good, 0, "Windows' built-in antivirus is on."));
+            else r.Add(C("av", "Antivirus", CheckState.Bad, 30, "Windows' built-in antivirus is off and no other antivirus is registered. This PC isn't protected against malware." + (f.OtherAvOff.Count > 0 ? " (" + string.Join(", ", f.OtherAvOff) + " is installed but switched off or out of date.)" : ""), "Open settings", threatSettings));
             if (!other)
             {
                 if (f.RealTime == null) r.Add(C("realtime", "Real-time protection", CheckState.Unknown, 0, "Couldn't read whether real-time protection is on.", "Open settings", threatSettings));
                 else if (f.RealTime == true) r.Add(C("realtime", "Real-time protection", CheckState.Good, 0, "On - files are checked the moment they're opened or downloaded."));
                 else r.Add(C("realtime", "Real-time protection", CheckState.Bad, 25, "Off - new files aren't checked when they arrive. Windows turns it back on by itself after a while, or you can now.", "Open settings", threatSettings));
-                if (f.SigAgeDays == null) r.Add(C("signatures", "Virus definitions", CheckState.Unknown, 0, "Couldn't read how old Defender's virus definitions are."));
-                else if (f.SigAgeDays.Value > 7) r.Add(C("signatures", "Virus definitions", CheckState.Bad, 10, "Defender's virus definitions are " + f.SigAgeDays + " days old - new threats may not be recognised. Windows Update normally refreshes them every day.", "Open settings", "windowsdefender://threat"));
-                else if (f.SigAgeDays.Value > 2) r.Add(C("signatures", "Virus definitions", CheckState.Warn, 4, "Defender's virus definitions are " + f.SigAgeDays + " days old. They usually update daily.", "Open settings", "windowsdefender://threat"));
+                if (f.SigAgeDays == null) r.Add(C("signatures", "Virus definitions", CheckState.Unknown, 0, "Couldn't read how old the virus definitions are."));
+                else if (f.SigAgeDays.Value > 7) r.Add(C("signatures", "Virus definitions", CheckState.Bad, 10, "The virus definitions are " + f.SigAgeDays + " days old - new threats may not be recognised. Windows Update normally refreshes them every day.", "Open settings", "windowsdefender://threat"));
+                else if (f.SigAgeDays.Value > 2) r.Add(C("signatures", "Virus definitions", CheckState.Warn, 4, "The virus definitions are " + f.SigAgeDays + " days old. They usually update daily.", "Open settings", "windowsdefender://threat"));
                 else r.Add(C("signatures", "Virus definitions", CheckState.Good, 0, f.SigAgeDays.Value == 0 ? "Up to date (updated today)." : "Up to date (" + f.SigAgeDays + (f.SigAgeDays == 1 ? " day" : " days") + " old)."));
                 if (f.Tamper == null) r.Add(C("tamper", "Tamper protection", CheckState.Unknown, 0, "Couldn't read whether tamper protection is on.", "Open settings", threatSettings));
-                else if (f.Tamper == true) r.Add(C("tamper", "Tamper protection", CheckState.Good, 0, "On - other programs can't quietly switch Defender off."));
-                else r.Add(C("tamper", "Tamper protection", CheckState.Warn, 8, "Off - malware could switch Defender's protection off without you noticing.", "Open settings", threatSettings));
+                else if (f.Tamper == true) r.Add(C("tamper", "Tamper protection", CheckState.Good, 0, "On - other programs can't quietly switch your protection off."));
+                else r.Add(C("tamper", "Tamper protection", CheckState.Warn, 8, "Off - malware could switch your protection off without you noticing.", "Open settings", threatSettings));
             }
             // last scan (Defender's own record or one Hallow Guard ran, whichever is newer)
             DateTime? quick = Newest(f.QuickScan, lastGuardScan), full = f.FullScan, any = Newest(quick, full);
-            if (other) r.Add(C("scan", "Last scan", CheckState.Info, 0, "Scans are done by " + f.OtherAv[0] + ". Hallow Guard can still ask Defender for a one-off scan.", "Scan now", "page:scan"));
+            if (other) r.Add(C("scan", "Last scan", CheckState.Info, 0, "Scans are done by " + f.OtherAv[0] + ". Hallow Guard can still ask the built-in scan engine for a one-off scan.", "Scan now", "page:scan"));
             else if (any == null || (now - any.Value).TotalDays > 14) r.Add(C("scan", "Last scan", CheckState.Warn, 5, any == null ? "No scan on record. A quick scan takes a few minutes." : "The last scan was " + Ago(any, now) + ". A quick scan takes a few minutes.", "Scan now", "scan:quick"));
             else r.Add(C("scan", "Last scan", CheckState.Good, 0, "Quick scan " + Ago(quick, now) + ", full scan " + Ago(full, now) + "."));
             // firewall

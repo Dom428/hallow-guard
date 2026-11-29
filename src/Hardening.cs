@@ -466,31 +466,31 @@ namespace HallowGuard
             var r = new List<Check>(); var p = h.Mp ?? new DefenderPrefs();
             if (otherAv != null)
             {
-                r.Add(C("pua", "Defender settings", CheckState.Info, 0, otherAv + " is the antivirus here, so Microsoft Defender's own settings (PUA, cloud protection, exclusions) don't apply right now."));
+                r.Add(C("pua", "Antivirus settings", CheckState.Info, 0, otherAv + " is the antivirus here, so Windows' built-in protection settings (PUA, cloud protection, exclusions) don't apply right now."));
                 return r;
             }
             if (!p.Read)
             {
-                r.Add(C("pua", "Defender settings", CheckState.Unknown, 0, "Couldn't read Microsoft Defender's settings. Windows Security shows them.", "Open settings", Threat));
+                r.Add(C("pua", "Antivirus settings", CheckState.Unknown, 0, "Couldn't read the built-in protection settings. Windows Security shows them.", "Open settings", Threat));
                 return r;
             }
             // PUA protection
-            if (p.Pua == 1) r.Add(C("pua", "Potentially unwanted apps", CheckState.Good, 0, "Blocked - Defender stops adware, bundled toolbars and coin miners from installing."));
-            else if (p.Pua == 2) r.Add(C("pua", "Potentially unwanted apps", CheckState.Warn, 1, "Audit mode only - Defender notes adware and bundled junk but lets it install. Turn on \"Block apps\" under Reputation-based protection.", "Open settings", AppBrowser));
+            if (p.Pua == 1) r.Add(C("pua", "Potentially unwanted apps", CheckState.Good, 0, "Blocked - built-in protection stops adware, bundled toolbars and coin miners from installing."));
+            else if (p.Pua == 2) r.Add(C("pua", "Potentially unwanted apps", CheckState.Warn, 1, "Audit mode only - built-in protection notes adware and bundled junk but lets it install. Turn on \"Block apps\" under Reputation-based protection.", "Open settings", AppBrowser));
             else if (p.Pua == 0) r.Add(C("pua", "Potentially unwanted apps", CheckState.Warn, 2, "Not blocked - adware, browser hijackers and coin miners that ride along with free downloads can install. Turn on \"Potentially unwanted app blocking\".", "Open settings", AppBrowser));
             else r.Add(C("pua", "Potentially unwanted apps", CheckState.Unknown, 0, "Couldn't read the PUA setting.", "Open settings", AppBrowser));
             // cloud-delivered protection
             if (p.Maps == null) r.Add(C("cloud", "Cloud-delivered protection", CheckState.Unknown, 0, "Couldn't read the cloud protection setting.", "Open settings", Threat));
-            else if (p.Maps == 0) r.Add(C("cloud", "Cloud-delivered protection", CheckState.Warn, 3, "Off - Defender can't ask Microsoft's cloud about brand-new threats, so it reacts hours later instead of seconds.", "Open settings", Threat));
+            else if (p.Maps == 0) r.Add(C("cloud", "Cloud-delivered protection", CheckState.Warn, 3, "Off - built-in protection can't ask the cloud about brand-new threats, so it reacts hours later instead of seconds.", "Open settings", Threat));
             else r.Add(C("cloud", "Cloud-delivered protection", CheckState.Good, 0, "On - brand-new threats are recognised within seconds."));
             // automatic sample submission
             if (p.Samples == null) r.Add(C("samples", "Automatic sample submission", CheckState.Unknown, 0, "Couldn't read the sample submission setting.", "Open settings", Threat));
             else if (p.Samples == 1 || p.Samples == 3) r.Add(C("samples", "Automatic sample submission", CheckState.Good, 0, p.Samples == 1 ? "On - suspicious programs (never your documents) are sent for a closer look." : "On - suspicious files are sent to Microsoft for a closer look."));
             else if (p.Samples == 2) r.Add(C("samples", "Automatic sample submission", CheckState.Warn, 1, "Off (never send) - cloud protection can't take a closer look at an unknown program, so it may be let through. Only programs are sent, not documents.", "Open settings", Threat));
-            else r.Add(C("samples", "Automatic sample submission", CheckState.Info, 0, "Set to ask you every time - Defender waits for you before it sends a suspicious file.", "Open settings", Threat));
+            else r.Add(C("samples", "Automatic sample submission", CheckState.Info, 0, "Set to ask you every time - built-in protection waits for you before it sends a suspicious file.", "Open settings", Threat));
             // network protection
-            if (p.NetProt == 1) r.Add(C("netprot", "Network protection", CheckState.Good, 0, "On - Defender blocks connections to known scam and malware sites from every app, not just the browser."));
-            else if (p.NetProt == 2) r.Add(C("netprot", "Network protection", CheckState.Info, 0, "Audit mode - Defender notes connections to bad sites but doesn't block them.", "Show steps", "steps:netprot"));
+            if (p.NetProt == 1) r.Add(C("netprot", "Network protection", CheckState.Good, 0, "On - built-in protection blocks connections to known scam and malware sites from every app, not just the browser."));
+            else if (p.NetProt == 2) r.Add(C("netprot", "Network protection", CheckState.Info, 0, "Audit mode - built-in protection notes connections to bad sites but doesn't block them.", "Show steps", "steps:netprot"));
             else if (p.NetProt == 0) r.Add(C("netprot", "Network protection", CheckState.Warn, 1, "Off - only the browser's SmartScreen blocks bad sites; other apps can still reach them. Windows Security has no switch for this - see the steps.", "Show steps", "steps:netprot"));
             else r.Add(C("netprot", "Network protection", CheckState.Unknown, 0, "Couldn't read the network protection setting."));
             // ASR rules
@@ -502,15 +502,15 @@ namespace HallowGuard
         }
         public static Check Exclusions(HardeningFacts h)
         {
-            const string title = "Defender exclusions"; var p = h.Mp;
-            if (p.ExHidden) return C("exclusions", title, CheckState.Unknown, 0, "Windows only shows Defender's exclusions to administrators. Malware sometimes adds one to hide - click to check (Windows asks for admin first; it only reads them).", "Check (admin)", "admin:exclusions");
+            const string title = "Antivirus exclusions"; var p = h.Mp;
+            if (p.ExHidden) return C("exclusions", title, CheckState.Unknown, 0, "Windows only shows antivirus exclusions to administrators. Malware sometimes adds one to hide - click to check (Windows asks for admin first; it only reads them).", "Check (admin)", "admin:exclusions");
             var all = h.Exclusions ?? new List<ExclusionItem>();
             var when = p.ExFromAdminCheck && p.ExCheckedAt != null ? " (Checked as admin " + Score.Ago(p.ExCheckedAt, DateTime.Now) + ".)" : "";
-            if (all.Count == 0) return C("exclusions", title, CheckState.Good, 0, "None - Defender checks everything." + when);
+            if (all.Count == 0) return C("exclusions", title, CheckState.Good, 0, "None - the scan engine checks everything." + when);
             var bad = all.Where(x => x.Flag != null).ToList();
             Func<ExclusionItem, string> show = x => (x.Kind == "extension" ? "." + x.Value.TrimStart('*').TrimStart('.') : x.Value) + (x.Flag != null ? " (" + x.Flag + ")" : "");
             if (bad.Count > 0)
-                return C("exclusions", title, CheckState.Bad, 4, N(bad.Count, "exclusion is", "exclusions are") + " risky: " + List(bad.Select(show), 3) + ". Defender doesn't look there at all - malware often adds exclusions like these. Remove any you didn't add yourself.", "Open settings", Threat);
+                return C("exclusions", title, CheckState.Bad, 4, N(bad.Count, "exclusion is", "exclusions are") + " risky: " + List(bad.Select(show), 3) + ". The scan engine doesn't look there at all - malware often adds exclusions like these. Remove any you didn't add yourself.", "Open settings", Threat);
             return C("exclusions", title, CheckState.Info, 0, N(all.Count, "exclusion", "exclusions") + ": " + List(all.Select(show), 3) + ". None look risky - make sure you know why each one is there." + when, "Open settings", Threat);
         }
 

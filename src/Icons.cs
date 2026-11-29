@@ -21,7 +21,7 @@ namespace HallowGuard
             { "Quick scan", "bolt" }, { "Full scan", "hard-drive" }, { "Choose a folder", "folder-open" }, { "Choose a file", "file" }, { "Cancel", "xmark" },
             { "Check again", "arrows-rotate" }, { "Checking...", "arrows-rotate" }, { "Scanning...", "magnifying-glass" }, { "Open settings", "arrow-up-right-from-square" },
             { "Scan now", "magnifying-glass" }, { "Check (admin)", "user-shield" }, { "Open in Windows Security", "shield-halved" }, { "Windows Security", "shield-halved" },
-            { "Open file location", "folder-open" }, { "Scan with Defender", "magnifying-glass" }, { "Look up on VirusTotal", "fingerprint" }, { "Disable", "ban" },
+            { "Open file location", "folder-open" }, { "Scan this file", "magnifying-glass" }, { "Look up on VirusTotal", "fingerprint" }, { "Disable", "ban" },
             { "Restore", "rotate-left" }, { "Open Startup apps", "arrow-up-right-from-square" }, { "Start the hunt", "broom" }, { "Look again", "broom" }, { "Looking...", "broom" },
             { "Refresh", "arrows-rotate" }, { "Loading...", "arrows-rotate" }, { "Save key", "key" }, { "Remove key", "xmark" }, { "Get a free key", "globe" },
             { "Check for updates", "arrows-rotate" }, { "Open data folder", "folder-open" }, { "Show details", "eye" }, { "Open folder", "folder-open" }, { "OK", "check" },

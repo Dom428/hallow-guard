@@ -33,16 +33,16 @@ namespace HallowGuard
             var refresh = Ui.Btn(c.HardReading ? "Checking..." : "Check again", () => c.RefreshHardening(), true); refresh.IsEnabled = !c.HardReading; top.Children.Add(refresh);
             top.Children.Add(Ui.Btn("Open Windows Security", () => c.RunFix("windowsdefender://threatsettings"), false, "Opens Virus & threat protection settings"));
             sp.Children.Add(top);
-            if (c.HardChecks == null) { sp.Children.Add(Ui.Muted(c.HardReading ? "Reading Defender's settings, remote access, Windows features, accounts and Wi-Fi..." : "Not checked yet.", 12.5)); return sp; }
+            if (c.HardChecks == null) { sp.Children.Add(Ui.Muted(c.HardReading ? "Reading the antivirus settings, remote access, Windows features, accounts and Wi-Fi..." : "Not checked yet.", 12.5)); return sp; }
             var h = c.Hard;
             int bad = c.HardChecks.Count(x => x.State == CheckState.Bad || x.State == CheckState.Warn);
             var sumLine = (c.HardValue ?? 0) + (Look.IsHud ? " / 100" : " of 100") + " - " + (bad == 0 ? "nothing to change." : bad == 1 ? "1 thing worth a look." : bad + " things worth a look.") + " This group takes at most " + HardScore.Cap + " points off the family score.";
             sp.Children.Add(Look.IsHud ? (FrameworkElement)CyLine(c.HardValue == null ? Hud.Muted : Hud.ScoreColor(c.HardValue.Value), "[SCORE]", sumLine) : Ui.T(sumLine, 13.5, true, c.HardValue == null ? null : ScoreBrush(c.HardValue.Value), 8));
 
-            sp.Children.Add(Section("Microsoft Defender settings", "the switches behind Defender's protection"));
+            sp.Children.Add(Section("Antivirus settings", "the switches behind Windows' built-in protection"));
             sp.Children.Add(HardGroup(HardIds("pua", "cloud", "samples", "netprot", "asr")));
 
-            sp.Children.Add(Section("Defender exclusions", "places Defender doesn't look"));
+            sp.Children.Add(Section("Antivirus exclusions", "places the scan engine doesn't look"));
             sp.Children.Add(HardGroup(HardIds("exclusions")));
             if (h != null && !h.Mp.ExHidden && h.Exclusions.Count > 0) sp.Children.Add(ExclusionList(h.Exclusions));
 
@@ -62,7 +62,7 @@ namespace HallowGuard
             if (h != null && h.Wifi.Count > 0) sp.Children.Add(WifiList(h));
             sp.Children.Add(Ui.Muted("Only network names, their security type and whether they connect by themselves are read. Hallow Guard never reads, shows or saves a Wi-Fi password.", 11.5, 8));
 
-            var pts = "Points (lightly): risky Defender exclusions 4, Remote Desktop without Network Level Authentication 4, SMBv1 3, cloud protection off 3, Guest on 3, admin with UAC on never notify 3; most others 1-2. Information lines never cost points.";
+            var pts = "Points (lightly): risky antivirus exclusions 4, Remote Desktop without Network Level Authentication 4, SMBv1 3, cloud protection off 3, Guest on 3, admin with UAC on never notify 3; most others 1-2. Information lines never cost points.";
             sp.Children.Add(Ui.Muted(pts, 11.5, 4));
             if (h != null) sp.Children.Add(Ui.Muted("Checked " + Score.Ago(h.When, DateTime.Now) + ". Hallow Guard never changes these settings - the buttons only open Windows' own pages.", 11.5, 0));
             return sp;
@@ -116,7 +116,7 @@ namespace HallowGuard
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
             var open = Ui.Btn("Open Hardening", () => Show("hardening")); open.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(open, Dock.Right); row.Children.Add(open);
             int rest = c.HardChecks.Count - look.Count;
-            row.Children.Add(Ui.Muted((rest > 0 ? (rest == 1 ? "1 more check looks fine or is just information" : rest + " more checks look fine or are just information") + " - the Hardening page has them all. " : "") + "Defender settings and exclusions, remote access, old features, accounts and Wi-Fi; this group takes at most " + HardScore.Cap + " off the family score.", 11.5, 0));
+            row.Children.Add(Ui.Muted((rest > 0 ? (rest == 1 ? "1 more check looks fine or is just information" : rest + " more checks look fine or are just information") + " - the Hardening page has them all. " : "") + "Antivirus settings and exclusions, remote access, old features, accounts and Wi-Fi; this group takes at most " + HardScore.Cap + " off the family score.", 11.5, 0));
             sp.Children.Add(row);
         }
 

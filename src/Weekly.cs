@@ -83,7 +83,7 @@ namespace HallowGuard
         public static string WhyNot(bool on, string every, DateTime now, TimeSpan idle, bool? ac, string busy, DateTime? lastScan, DateTime? lastAttempt, bool scanning, bool engine)
         {
             if (!on) return "it's off";
-            if (!engine) return "Microsoft Defender's scanner wasn't found";
+            if (!engine) return "the scan engine wasn't found";
             if (scanning) return "a scan is running";
             if (lastScan != null && now - lastScan.Value < Every(every)) return "the last scan was " + Score.Ago(lastScan, now);
             if (lastAttempt != null && now - lastAttempt.Value < RetryAfter) return "it was stopped less than an hour ago";
@@ -364,9 +364,9 @@ namespace HallowGuard
                 if (N(sc, "quick") > 0) kinds.Add(P(N(sc, "quick"), "quick", "quick") + (N(sc, "away") > 0 ? " (" + N(sc, "away") + " while you were away)" : ""));
                 if (N(sc, "full") > 0) kinds.Add(N(sc, "full") + " full"); if (N(sc, "custom") > 0) kinds.Add(N(sc, "custom") + " file/folder"); if (N(sc, "downloads") > 0) kinds.Add(P(N(sc, "downloads"), "download", "downloads"));
                 sb.AppendLine("Scans by Hallow Guard: " + N(sc, "total") + (kinds.Count > 0 ? " - " + string.Join(", ", kinds) : "") + (N(sc, "withThreats") > 0 ? ", " + N(sc, "withThreats") + " found something" : N(sc, "total") > 0 ? ", nothing found" : ""));
-                if (J.Str(sc, "defenderQuick") != null || J.Str(sc, "defenderFull") != null) sb.AppendLine("Defender also scanned on its own this week.");
+                if (J.Str(sc, "defenderQuick") != null || J.Str(sc, "defenderFull") != null) sb.AppendLine("Built-in protection also scanned on its own this week.");
             }
-            sb.AppendLine("Threats Defender found this week: " + (J.Get(r, "threats") == null ? "Windows didn't say" : J.Int(r, "threats").ToString()));
+            sb.AppendLine("Threats found this week: " + (J.Get(r, "threats") == null ? "Windows didn't say" : J.Int(r, "threats").ToString()));
             var ch = J.Dict(r, "changes");
             if (ch == null) sb.AppendLine("What changed: this is the first look - changes show from next week.");
             else

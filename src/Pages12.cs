@@ -21,7 +21,7 @@ namespace HallowGuard
         }
         Button ScanButton(string file)
         {
-            return Ui.Btn("Scan with Defender", () => { var e = c.StartScan("custom", file); Say(e ?? "Scanning " + System.IO.Path.GetFileName(file) + " - see the Scan page."); });
+            return Ui.Btn("Scan this file", () => { var e = c.StartScan("custom", file); Say(e ?? "Scanning " + System.IO.Path.GetFileName(file) + " - see the Scan page."); });
         }
         static string Plural(int n, string one, string many) { return n + " " + (n == 1 ? one : many); }
 
@@ -153,7 +153,7 @@ namespace HallowGuard
             head.Children.Add(ht);
             st.Children.Add(head);
             sp.Children.Add(Card(st, 10));
-            if (other) { sp.Children.Add(Ui.Muted("With another antivirus in charge, Microsoft Defender's ransomware protection isn't used.", 12, 10)); }
+            if (other) { sp.Children.Add(Ui.Muted("With another antivirus in charge, Windows' built-in ransomware protection isn't used.", 12, 10)); }
             // v1.10: what it blocked lately
             if (!other) sp.Children.Add(BlockedCard(true));
             // the warning

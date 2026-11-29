@@ -77,7 +77,7 @@ namespace HallowGuard
             word.Inlines.Add(new System.Windows.Documents.Run("HALLOW") { FontWeight = FontWeights.Bold, Foreground = Ui.Accent });
             word.Inlines.Add(new System.Windows.Documents.Run(" GUARD") { FontWeight = FontWeights.Light, Foreground = Look.IsCyberBlue ? Hud.Glow : Hud.Text });
             brand.Children.Add(word); head.Children.Add(brand);
-            var tag = Hud.M("SECURITY CONSOLE // v" + Program.Version, 10, Hud.Muted, 0); tag.Margin = new Thickness(36, 2, 0, 0); head.Children.Add(tag);
+            var tag = Hud.M("SECURITY CONSOLE  v" + Program.Version, 10, Hud.Muted, 0); tag.Margin = new Thickness(36, 2, 0, 0); head.Children.Add(tag);
             DockPanel.SetDock(head, Dock.Top); side.Children.Add(head);
             nav.Clear(); int n = 0;
             foreach (var p in new[] { Tuple.Create("overview", "Overview", "shield-halved"), Tuple.Create("scan", "Scan", "magnifying-glass"), Tuple.Create("history", "History", "clock-rotate-left"),
@@ -99,7 +99,7 @@ namespace HallowGuard
             if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + c.PendingUpdate.Version.ToString(2);
             foot.Children.Add(updateBtn);
             foot.Children.Add(Telemetry());
-            foot.Children.Add(Ui.Muted("Uses Microsoft Defender's engine - not an antivirus of its own.", 10.5, 0));
+            foot.Children.Add(Ui.Muted("Uses Windows' built-in protection - not an antivirus of its own.", 10.5, 0));
             DockPanel.SetDock(foot, Dock.Bottom); side.Children.Add(foot);
             root.Children.Add(sideBox);
             // the page
@@ -140,7 +140,7 @@ namespace HallowGuard
             teleCheck.Text = c.Checking ? "RUNNING" : c.CheckedAt == null ? "--" : Short(DateTime.Now - c.CheckedAt.Value) + " ago";
             var age = c.Facts == null ? null : c.Facts.SigAgeDays;
             teleDefs.Text = age == null ? "--" : age.Value + "d"; teleDefs.Foreground = age == null ? Hud.Muted : age.Value >= 8 ? Hud.Red : age.Value >= 3 ? Hud.Amber : Hud.Green;
-            teleScan.Text = c.Scanning ? "SCANNING" : "DEFENDER"; teleScan.Foreground = c.Scanning ? Hud.Amber : Hud.Glow;
+            teleScan.Text = c.Scanning ? "SCANNING" : "ENGINE"; teleScan.Foreground = c.Scanning ? Hud.Amber : Hud.Glow;
         }
 
         // ---------------- Overview
@@ -273,7 +273,7 @@ namespace HallowGuard
         // ---------------- Scan
         FrameworkElement CyScanPage()
         {
-            var sp = Page("Scan", "Microsoft Defender does the scanning - Hallow Guard asks it to and shows you the result. You can keep using the PC while it runs.");
+            var sp = Page("Scan", "Windows' built-in scan engine does the scanning - Hallow Guard asks it to and shows you the result. You can keep using the PC while it runs.");
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
             for (int i = 0; i < 3; i++) { grid.ColumnDefinitions.Add(new ColumnDefinition()); if (i < 2) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) }); }
             bool busy = c.Scanning;
@@ -317,7 +317,7 @@ namespace HallowGuard
             var w = new StackPanel();
             w.Children.Add(Ui.Switch("Watch Downloads - scan each new download as soon as it has finished", c.S.WatchDownloads, v => c.SetWatch(v)));
             var where = Snap.On ? @"C:\Users\Alex\Downloads" : DownloadWatcher.DownloadsFolder();
-            w.Children.Add(Ui.Muted("Off by default. Hallow Guard waits until a file stops growing (and skips .crdownload / .part files), then asks Defender to check just that file. You only hear from it if something is found.", 11.5, 4));
+            w.Children.Add(Ui.Muted("Off by default. Hallow Guard waits until a file stops growing (and skips .crdownload / .part files), then asks the scan engine to check just that file. You only hear from it if something is found.", 11.5, 4));
             w.Children.Add(Hud.M("WATCHING  " + where, 10.5, Hud.Soft(Hud.Lilac, 0.95), 4));
             List<string> wl; lock (c.WatchLog) wl = c.WatchLog.ToList();
             foreach (var l in wl.Take(5)) w.Children.Add(Mono("> " + l, l.Contains("THREAT") ? Hud.Red : Hud.Muted));
@@ -373,7 +373,7 @@ namespace HallowGuard
                 var kt = Hud.M(k, 10.5, Hud.Muted); kt.Margin = new Thickness(0, 0, 14, 3); Grid.SetRow(kt, r); facts.Children.Add(kt);
                 var vt = Hud.M(v, 10.5, b); Grid.SetRow(vt, r); Grid.SetColumn(vt, 1); facts.Children.Add(vt);
             };
-            fact("ENGINE", "Microsoft Defender  (MpCmdRun.exe)", Hud.Text);
+            fact("ENGINE", "Windows' built-in scan engine", Hud.Text);
             fact("SCAN TYPE", j.Kind == "quick" ? "1 / QUICK" : j.Kind == "full" ? "2 / FULL" : "3 / " + (j.Kind == "download" ? "DOWNLOAD" : "CUSTOM"), Hud.Glow);
             fact("PRIORITY", j.Low ? "IDLE (you're away)" : "NORMAL", Hud.Text);
             fact("STARTED", j.Start.ToString("HH:mm:ss"), Hud.Text);
@@ -397,7 +397,7 @@ namespace HallowGuard
                 {
                     var tb = new TextBlock { FontFamily = Hud.Mono, FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 0, 0, 2) };
                     tb.Inlines.Add(new System.Windows.Documents.Run("[" + l.Item1.ToString("HH:mm:ss") + "] ") { Foreground = Hud.Soft(Hud.Muted, 0.9) });
-                    tb.Inlines.Add(new System.Windows.Documents.Run(l.Item2.PadRight(9)) { Foreground = l.Item2 == "DEFENDER" ? Hud.Green : Hud.Lilac });
+                    tb.Inlines.Add(new System.Windows.Documents.Run(l.Item2.PadRight(9)) { Foreground = l.Item2 == "ENGINE" ? Hud.Green : Hud.Lilac });
                     tb.Inlines.Add(new System.Windows.Documents.Run("> " + l.Item3) { Foreground = l.Item3.IndexOf("threat", StringComparison.OrdinalIgnoreCase) >= 0 && l.Item3.IndexOf("no threat", StringComparison.OrdinalIgnoreCase) < 0 ? Hud.Red : Hud.Text });
                     con.Children.Add(tb);
                 }
@@ -409,7 +409,7 @@ namespace HallowGuard
             var sv = new Grid(); sv.Children.Add(conBox);
             sv.Children.Add(new Rectangle { Fill = Hud.Scanlines, Opacity = 0.35, IsHitTestVisible = false, Margin = new Thickness(1, 13, 1, 7) });
             p.Children.Add(sv);
-            p.Children.Add(Ui.Muted("Defender's scanner doesn't report a percentage while it works - Hallow Guard shows what it says, and that it's still running.", 11, 0));
+            p.Children.Add(Ui.Muted("The scan engine doesn't report a percentage while it works - Hallow Guard shows what it says, and that it's still running.", 11, 0));
             cyTick = () => { if (!c.Scanning) return; timer.Text = Clock(j.Elapsed); fill(); };
             return Hud.Card(p, new Thickness(16, 14, 16, 12), 10, Hud.Amber);
         }
@@ -419,14 +419,14 @@ namespace HallowGuard
             var l = new List<Tuple<DateTime, string, string>>();
             string args; try { args = MpCmd.Args(j.Kind, j.Target); } catch { args = "-Scan"; }
             var exe = j.Exe; var plat = exe == null ? (Snap.On ? "4.18.25090.3002" : null) : System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(exe));
-            l.Add(Tuple.Create(j.Start, "GUARD", "engine  MpCmdRun.exe" + (plat != null && char.IsDigit(plat.FirstOrDefault()) ? "  (Defender platform " + plat + ")" : "")));
+            l.Add(Tuple.Create(j.Start, "GUARD", "engine  MpCmdRun.exe" + (plat != null && char.IsDigit(plat.FirstOrDefault()) ? "  (platform " + plat + ")" : "")));
             l.Add(Tuple.Create(j.Start, "GUARD", "exec    MpCmdRun " + args));
             if (j.Low) l.Add(Tuple.Create(j.Start, "GUARD", "priority idle - stops when you come back"));
             lock (j.Lines)
                 for (int i = 0; i < j.Lines.Count; i++)
                 {
                     var t = (j.Lines[i] ?? "").Trim(); if (t.Length == 0 || t.StartsWith("---")) continue;
-                    l.Add(Tuple.Create(i < j.Times.Count ? j.Times[i] : now, "DEFENDER", t));
+                    l.Add(Tuple.Create(i < j.Times.Count ? j.Times[i] : now, "ENGINE", t));
                 }
             int mins = (int)((now - j.Start).TotalMinutes);
             for (int m = Math.Max(1, mins - 5); m <= mins; m++) l.Add(Tuple.Create(j.Start.AddMinutes(m), "GUARD", "scanner still running  +" + Clock(TimeSpan.FromMinutes(m))));
@@ -457,12 +457,12 @@ namespace HallowGuard
         // ---------------- History
         FrameworkElement CyHistoryPage()
         {
-            var sp = Page("History", "What Microsoft Defender has found on this PC, in plain words. To restore or remove something, use Windows Security.");
+            var sp = Page("History", "What Windows' built-in protection has found on this PC, in plain words. To restore or remove something, use Windows Security.");
             var top = Ui.Row(Ui.Btn("Open in Windows Security", () => c.RunFix("windowsdefender://history")), Ui.Btn(c.ThreatsLoading ? "Loading..." : "Refresh", () => c.RefreshThreats()));
             top.Margin = new Thickness(0, 0, 0, 12); sp.Children.Add(top);
             if (c.ThreatError != null) { sp.Children.Add(Card(CyLine(Hud.Amber, "[ERR]", c.ThreatError))); return sp; }
-            if (c.ThreatList == null) { sp.Children.Add(Hud.M("READING DEFENDER'S HISTORY...", 11.5, Hud.Muted)); return sp; }
-            if (c.ThreatList.Count == 0) { sp.Children.Add(Card(CyLine(Hud.Green, "[CLEAR]", "Defender hasn't found anything on this PC."))); return sp; }
+            if (c.ThreatList == null) { sp.Children.Add(Hud.M("READING THE THREAT HISTORY...", 11.5, Hud.Muted)); return sp; }
+            if (c.ThreatList.Count == 0) { sp.Children.Add(Card(CyLine(Hud.Green, "[CLEAR]", "Nothing has been found on this PC."))); return sp; }
             var sum = new WrapPanel { Margin = new Thickness(0, 0, 0, 4) };
             sum.Children.Add(Hud.Tag(c.ThreatList.Count + (c.ThreatList.Count == 1 ? " record" : " records"), Hud.Glow));
             int hi = c.ThreatList.Count(t => t.Severity >= 4), open = c.ThreatList.Count(t => ThreatOpen(t));
@@ -528,7 +528,7 @@ namespace HallowGuard
             if (l.File != null && l.Kind != "Hosts") btns.Children.Add(Ui.Btn("Open file location", () => Controller.OpenLocation(l.File)));
             if ((isFile || Snap.On) && l.Kind != "Extension" && l.Kind != "Hosts" && l.Exists)
             {
-                btns.Children.Add(Ui.Btn("Scan with Defender", () => { var e = c.StartScan("custom", l.File); Say(e ?? "Scanning " + System.IO.Path.GetFileName(l.File) + " - see the Scan page."); }));
+                btns.Children.Add(Ui.Btn("Scan this file", () => { var e = c.StartScan("custom", l.File); Say(e ?? "Scanning " + System.IO.Path.GetFileName(l.File) + " - see the Scan page."); }));
                 btns.Children.Add(Ui.Btn("Look up on VirusTotal", () => { result.Visibility = Visibility.Visible; result.Text = "Looking up the file's fingerprint (SHA-256)..."; c.LookUp(l.File, m => result.Text = m); }));
             }
             if (Snap.On && c.SnapLookup != null && l.V == Verdict.Suspicious && l.Kind == "Startup") { result.Visibility = Visibility.Visible; result.Text = c.SnapLookup; }

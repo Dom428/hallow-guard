@@ -167,7 +167,7 @@ namespace HallowGuard.Tests
             var worse = WeeklyReport.Build(new ReportInput { Now = now.AddDays(7), Week = "2026-48", Score = 85, Checks = checks, Previous = WeeklyReport.Before(data, "2026-48") });
             WeeklyReport.Save(data, worse); var wl = WeeklyReport.Load(data, "2026-48");
             Ok(WeeklyReport.Headline(wl) == "Your weekly safety report: 85 (-3)" && Convert.ToInt32(WeeklyReport.Brief(wl)["delta"]) == -3, "a worse week: 85 (-3), also after reading it back");
-            Ok(WeeklyReport.Text(wl).Contains("Threats Defender found this week: Windows didn't say"), "threats unknown -> says so (not 0)");
+            Ok(WeeklyReport.Text(wl).Contains("Threats found this week: Windows didn't say"), "threats unknown -> says so (not 0)");
             var nc = WeeklyReport.NewSuspiciousCheck(diff);
             Ok(nc.Id == "new-suspicious" && nc.Penalty == 0 && nc.FixAction == "page:leftovers" && nc.State == CheckState.Bad && nc.Title == "New since last week: 1 suspicious startup item" && nc.Line.Contains("SysHelper") && WeeklyReport.NewSuspiciousCheck(new SnapDiff()) == null && WeeklyReport.NewSuspiciousCheck(null) == null, "to-do item for new suspicious items (no points, opens Leftovers)");
             var fake = FakeWeekly.Reports(now);

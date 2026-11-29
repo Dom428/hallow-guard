@@ -292,6 +292,7 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.11.1** - Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
 - **1.11** - A cleaner, calmer look matching Hallow Hub: the pages as text tabs on top with a More menu and Settings on the
   right, quiet buttons with one accent per page, cards without frames, small section labels, slim scroll bars and a slim
   status bar for scans and checks. It's the new default look (Hallow console and Cyber blue stay in Settings > Look); light

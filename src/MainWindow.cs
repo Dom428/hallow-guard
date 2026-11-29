@@ -65,7 +65,7 @@ namespace HallowGuard
             bar.ColumnDefinitions.Add(new ColumnDefinition());
             bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var logo = Ui.Header("GUARD", 16); logo.Margin = new Thickness(18, 0, 14, 0); logo.VerticalAlignment = VerticalAlignment.Center;
-            logo.ToolTip = "Hallow Guard " + Program.Version + " - your safety center, powered by Microsoft Defender";
+            logo.ToolTip = "Hallow Guard " + Program.Version + " - your safety center, on top of Windows' built-in protection";
             bar.Children.Add(logo);
             nav.Clear(); tabs = new TabStrip { ClipToBounds = true };
             foreach (var p in Pages)
@@ -92,7 +92,7 @@ namespace HallowGuard
             DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
             // the status bar: background work on the left (a slim progress bar while something runs), messages, what Guard is
             var sb = new DockPanel { Height = 30, Margin = new Thickness(18, 0, 18, 0) };
-            var who = Ui.Muted("Uses Microsoft Defender's engine - not an antivirus of its own  \u00B7  v" + Program.Version, 11); who.VerticalAlignment = VerticalAlignment.Center; who.TextWrapping = TextWrapping.NoWrap; who.Margin = new Thickness(16, 0, 0, 0);
+            var who = Ui.Muted("Uses Windows' built-in protection - not an antivirus of its own  \u00B7  v" + Program.Version, 11); who.VerticalAlignment = VerticalAlignment.Center; who.TextWrapping = TextWrapping.NoWrap; who.Margin = new Thickness(16, 0, 0, 0);
             DockPanel.SetDock(who, Dock.Right); sb.Children.Add(who);
             work = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
             workBar = new ProgressBar { Width = 90, Height = 4, IsIndeterminate = !Snap.On, Value = 38, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
@@ -330,7 +330,7 @@ namespace HallowGuard
         Button FixButton(Check ch, bool accent)
         {
             var act = ch.FixAction; var fb = Ui.Btn(ch.FixLabel, () => c.RunFix(act), accent); fb.Margin = new Thickness(12, 0, 0, 0); fb.VerticalAlignment = VerticalAlignment.Center;
-            fb.ToolTip = act.StartsWith("admin:") ? "Windows asks for admin first. It only reads the setting." : act.StartsWith("scan:") || act == "page:scan" ? "Asks Microsoft Defender to scan."
+            fb.ToolTip = act.StartsWith("admin:") ? "Windows asks for admin first. It only reads the setting." : act.StartsWith("scan:") || act == "page:scan" ? "Starts a scan with the built-in scan engine."
                 : act.StartsWith("page:") ? "Opens Hallow Guard's page about it - nothing is changed."
                 : act.StartsWith("url:") ? "Opens the app's page on GitHub in your browser." : act.StartsWith("app:") ? "Opens the Hallow app - Hallow Guard doesn't change anything in it." : "Opens the right Windows page - Hallow Guard doesn't change it for you.";
             return fb;
@@ -360,7 +360,7 @@ namespace HallowGuard
         }
         FrameworkElement ScanPage()
         {
-            var sp = Page("Scan", "Microsoft Defender does the scanning - Hallow Guard asks it to and shows you the result. You can keep using the PC while it runs.");
+            var sp = Page("Scan", "Windows' built-in scan engine does the scanning - Hallow Guard asks it to and shows you the result. You can keep using the PC while it runs.");
             var grid = new Grid { Margin = new Thickness(0, 0, 0, 10) };
             for (int i = 0; i < 3; i++) { grid.ColumnDefinitions.Add(new ColumnDefinition()); if (i < 2) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(10) }); }
             Func<string, string, string, Button, FrameworkElement> tile = (icon, title, text, btn) =>
@@ -416,7 +416,7 @@ namespace HallowGuard
             var w = new StackPanel();
             w.Children.Add(Ui.Switch("Watch Downloads - scan each new download as soon as it has finished", c.S.WatchDownloads, v => c.SetWatch(v)));
             var where = Snap.On ? @"C:\Users\Alex\Downloads" : DownloadWatcher.DownloadsFolder();
-            w.Children.Add(Ui.Muted("Off by default. Hallow Guard waits until a file stops growing (and skips .crdownload / .part files), then asks Defender to check just that file. You only hear from it if something is found. Folder: " + where, 11.5, 4));
+            w.Children.Add(Ui.Muted("Off by default. Hallow Guard waits until a file stops growing (and skips .crdownload / .part files), then asks the scan engine to check just that file. You only hear from it if something is found. Folder: " + where, 11.5, 4));
             List<string> wl; lock (c.WatchLog) wl = c.WatchLog.ToList();
             foreach (var l in wl.Take(5)) w.Children.Add(Mono(l, l.Contains("THREAT") ? Ui.Red : Ui.R("Muted")));
             sp.Children.Add(Card(w));
@@ -440,28 +440,28 @@ namespace HallowGuard
         void Start(string kind, string target) { var e = c.StartScan(kind, target); if (e != null) Say(e); }
         void PickFolder()
         {
-            using (var d = new WF.FolderBrowserDialog { Description = "Pick a folder for Microsoft Defender to scan", ShowNewFolderButton = false })
+            using (var d = new WF.FolderBrowserDialog { Description = "Pick a folder to scan", ShowNewFolderButton = false })
                 if (d.ShowDialog() == WF.DialogResult.OK) Start("custom", d.SelectedPath);
         }
         void PickFile()
         {
-            var d = new Microsoft.Win32.OpenFileDialog { Title = "Pick a file for Microsoft Defender to scan" };
+            var d = new Microsoft.Win32.OpenFileDialog { Title = "Pick a file to scan" };
             if (d.ShowDialog(this) == true) Start("custom", d.FileName);
         }
 
         // ---------------- History
         FrameworkElement HistoryPage()
         {
-            var sp = Page("History", "What Microsoft Defender has found on this PC, in plain words. To restore or remove something, use Windows Security.");
+            var sp = Page("History", "What Windows' built-in protection has found on this PC, in plain words. To restore or remove something, use Windows Security.");
             var top = Ui.Row(Ui.Btn("Open in Windows Security", () => c.RunFix("windowsdefender://history")), Ui.Btn(c.ThreatsLoading ? "Loading..." : "Refresh", () => c.RefreshThreats()));
             top.Margin = new Thickness(0, 0, 0, 12); sp.Children.Add(top);
             if (c.ThreatError != null) sp.Children.Add(Card(Ui.T(c.ThreatError, 12.5, false, Ui.Amber)));
-            else if (c.ThreatList == null) sp.Children.Add(Ui.Muted("Reading Defender's history...", 12.5));
+            else if (c.ThreatList == null) sp.Children.Add(Ui.Muted("Reading the threat history...", 12.5));
             else if (c.ThreatList.Count == 0)
             {
                 var row = new StackPanel { Orientation = Orientation.Horizontal };
                 var ic = Icons.Make("circle-check", 18, Ui.Green); ic.Margin = new Thickness(0, 0, 10, 0); row.Children.Add(ic);
-                row.Children.Add(Ui.T("Defender hasn't found anything on this PC.", 13));
+                row.Children.Add(Ui.T("Nothing has been found on this PC.", 13));
                 sp.Children.Add(Card(row));
             }
             else foreach (var t in c.ThreatList)
@@ -552,7 +552,7 @@ namespace HallowGuard
             if (l.File != null && l.Kind != "Hosts") btns.Children.Add(Ui.Btn("Open file location", () => Controller.OpenLocation(l.File)));
             if ((isFile || Snap.On) && l.Kind != "Extension" && l.Kind != "Hosts" && l.Exists)
             {
-                btns.Children.Add(Ui.Btn("Scan with Defender", () => { var e = c.StartScan("custom", l.File); Say(e ?? "Scanning " + System.IO.Path.GetFileName(l.File) + " - see the Scan page."); }));
+                btns.Children.Add(Ui.Btn("Scan this file", () => { var e = c.StartScan("custom", l.File); Say(e ?? "Scanning " + System.IO.Path.GetFileName(l.File) + " - see the Scan page."); }));
                 btns.Children.Add(Ui.Btn("Look up on VirusTotal", () => { result.Visibility = Visibility.Visible; result.Text = "Looking up the file's fingerprint (SHA-256)..."; c.LookUp(l.File, m => result.Text = m); }));
             }
             if (Snap.On && c.SnapLookup != null && l.V == Verdict.Suspicious && l.Kind == "Startup") { result.Visibility = Visibility.Visible; result.Text = c.SnapLookup; }
@@ -613,8 +613,18 @@ namespace HallowGuard
             sp.Children.Add(Card(vt));
             var b = Ui.Row(Ui.Btn("Check for updates", () => c.CheckForUpdate(true)), Ui.Btn("Open data folder", () => { try { Directory.CreateDirectory(GuardSettings.Dir); System.Diagnostics.Process.Start("explorer.exe", "\"" + GuardSettings.Dir + "\""); } catch { } }), Ui.Btn("Windows Security", () => c.RunFix("windowsdefender://threat")));
             b.Margin = new Thickness(0, 4, 0, 12); sp.Children.Add(b);
-            sp.Children.Add(Ui.Muted("Hallow Guard " + Program.Version + " is a friendly view on top of Microsoft Defender. It uses Defender's engine for every scan; it isn't an antivirus of its own and never switches Defender off, replaces it or changes its settings. Nothing is sent anywhere except a file's fingerprint to VirusTotal, when you ask for it with your own key.", 11.5, 6));
-            sp.Children.Add(Ui.Muted("Icons: Font Awesome Free (CC BY 4.0).", 11, 0));
+            // v1.11.1: About - the one place that names everything Hallow Guard is built on (everyday screens use Hallow's own words)
+            var ab = new StackPanel();
+            ab.Children.Add(Ui.T("About Hallow Guard " + Program.Version, 14, true, null, 6));
+            ab.Children.Add(Ui.Muted("A friendly view on top of the protection built into Windows. Hallow Guard isn't an antivirus of its own and never switches that protection off, replaces it or changes its settings. Nothing is sent anywhere except a file's fingerprint to VirusTotal, when you ask for it with your own key.", 12, 10));
+            ab.Children.Add(Ui.T("What powers Hallow Guard", 12.5, true, null, 4));
+            foreach (var part in new[] {
+                "Microsoft Defender Antivirus (part of Windows) - the scan engine (MpCmdRun.exe), the threat history, its protection settings and the Ransomware protection log, all only read",
+                "Windows Security, Windows Firewall, SmartScreen, BitLocker and Windows Update - the Windows settings the checks read and the buttons open",
+                "VirusTotal - the optional second opinion, only with your own free API key",
+                "Font Awesome Free - icons (CC BY 4.0)" })
+                ab.Children.Add(Ui.Muted("•  " + part, 11.5, 3));
+            sp.Children.Add(Card(ab));
             return sp;
         }
     }
