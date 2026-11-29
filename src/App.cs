@@ -18,14 +18,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
 [assembly: AssemblyDescription("A friendly safety center on top of Windows' built-in protection")]
-[assembly: AssemblyVersion("1.11.1.0")]
-[assembly: AssemblyFileVersion("1.11.1.0")]
+[assembly: AssemblyVersion("1.11.2.0")]
+[assembly: AssemblyFileVersion("1.11.2.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.11.1";
+        public const string Version = "1.11.2";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -960,8 +960,8 @@ namespace HallowGuard
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
                     if (r == null) { if (manual) Say("Couldn't reach GitHub - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Say("You have the newest version (v" + Program.Version + ")."); return; }
-                    pending = r; if (main != null) main.ShowUpdate("Update to v" + r.Version.ToString(2));
-                    Say("Hallow Guard v" + r.Version.ToString(2) + " is out - click Update at the top.");
+                    pending = r; if (main != null) main.ShowUpdate("Update to v" + Updater.Ver(r.Version));
+                    Say("Hallow Guard v" + Updater.Ver(r.Version) + " is out - click Update at the top.");
                 }));
             }) { IsBackground = true }.Start();
         }
@@ -969,7 +969,7 @@ namespace HallowGuard
         {
             if (pending == null) return;
             if (Scanning) { MessageBox.Show(main, "Wait for the scan to finish - updating restarts Hallow Guard.", "Hallow Guard"); return; }
-            if (MessageBox.Show(main, "Install Hallow Guard v" + pending.Version.ToString(2) + " now?\n\nIt downloads from GitHub, checks the file and puts the new version in place. Your settings stay.", "Update Hallow Guard", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(main, "Install Hallow Guard v" + Updater.Ver(pending.Version) + " now?\n\nIt downloads from GitHub, checks the file and puts the new version in place. Your settings stay.", "Update Hallow Guard", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             var r = pending; Say("Updating...");
             new Thread(() => { var err = Updater.Install(r); ui.BeginInvoke(new Action(() => Say(err ?? "Installing the update..."))); }) { IsBackground = true }.Start();
         }

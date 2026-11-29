@@ -96,7 +96,7 @@ namespace HallowGuard
             }
             var foot = new StackPanel { Margin = new Thickness(14, 0, 14, 14) };
             updateBtn = Ui.Btn("Update", () => c.InstallUpdate(), true); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible; updateBtn.HorizontalAlignment = HorizontalAlignment.Left; updateBtn.Margin = new Thickness(0, 0, 0, 10);
-            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + c.PendingUpdate.Version.ToString(2);
+            if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + Updater.Ver(c.PendingUpdate.Version);
             foot.Children.Add(updateBtn);
             foot.Children.Add(Telemetry());
             foot.Children.Add(Ui.Muted("Uses Windows' built-in protection - not an antivirus of its own.", 10.5, 0));

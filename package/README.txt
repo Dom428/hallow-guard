@@ -8,6 +8,9 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.11.2
+- Update prompts show the full version number (e.g. v1.4.1).
+
 WHAT'S NEW IN 1.11.1
 - Cleaner wording: Hallow's own names on everyday screens; the parts that power it are
   listed under Settings > About
