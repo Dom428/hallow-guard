@@ -8,6 +8,22 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.12
+- Protect a family member's phone (the new Family phone page): turns on Hallow Guard
+  for Android's Family protection over a USB cable, step by step:
+  1. adb (Google's free SDK Platform-Tools) on this PC - Guard finds it, or tells you
+     where to get it from Google; it downloads nothing itself.
+  2. USB debugging on the phone (Settings > About phone > tap Build number 7 times,
+     then Developer options > USB debugging).
+  3. Plug the phone in and tap Allow on "Allow USB debugging?".
+  4. Hallow Guard for Android on the phone (Guard can install it from Hallow Remote's
+     phone apps folder).
+  5. No accounts on the phone for a moment (remove Google / Samsung accounts; add them
+     back afterwards). Guard only counts them - it never shows their names.
+  6. Turn on Family protection - then set the guardian PIN on the phone.
+- Needs a phone with no accounts and no other users during setup; a phone already set
+  up as a work phone may need a factory reset; some phone makers restrict it.
+
 WHAT'S NEW IN 1.11.2
 - Update prompts show the full version number (e.g. v1.4.1).
 

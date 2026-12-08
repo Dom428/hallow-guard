@@ -61,6 +61,41 @@ never disables, replaces or weakens Defender.
   `familyLabel`, `windowsScore`, `appsScore`, `todo` (how many to-dos) and `family` (each app: good / warn / bad /
   unknown / info / missing).
 
+## Protect a family member's phone (new in 1.12)
+
+For a parent or grandparent who keeps getting fake "Adobe" and weather apps, cleaners and "boosters": the **Family phone** page
+sets up Hallow Guard for Android's strongest mode, **Family protection**, over a USB cable - once. After that the phone holds
+every newly installed app until you approve it with your guardian PIN, removes clearly fake or junk apps by itself (with a
+log you can see) and blocks installs from unknown sources. On Android that needs the app to be the phone's **device owner**,
+which can only be switched on from a computer.
+
+The page walks through it step by step, each with its state (*Done*, *Needs you*, *Waiting*) and plain words:
+
+1. **Android's USB tool (adb) on this PC** - looked for in the Android SDK (`%LOCALAPPDATA%\Android\Sdk\platform-tools` as
+   Android Studio installs it, then `<your user folder>\Android\sdk\platform-tools`), then on your PATH. When it isn't there,
+   the page explains how to get Google's free *SDK Platform-Tools* from Google's own page - **Guard downloads nothing**.
+2. **USB debugging on the phone** - how to turn on Developer options (tap *Build number* 7 times) and USB debugging, in
+   Samsung's and Pixel's words.
+3. **Phone connected and allowed** - `adb devices`: no phone, "Allow USB debugging?" not tapped yet, offline, or more than one
+   connected (unplug the others). The phone's serial number isn't shown.
+4. **Hallow Guard for Android on the phone** - `adb shell pm list packages com.hallow.guard`; when it's missing and Hallow
+   Remote's phone apps folder on this PC has `com.hallow.guard.apk`, **Install Hallow Guard on the phone** runs `adb install -r`.
+5. **No accounts on the phone** - `adb shell dumpsys account`: only *how many* accounts and what kind (Google, Samsung
+   account, another app's) - **account names and addresses are never shown or kept**. Android refuses a device owner while
+   any account is signed in, so the page explains how to remove them for a moment and add them back afterwards.
+6. **Turn on Family protection** - `adb shell dpm set-device-owner com.hallow.guard/.FamilyAdminReceiver`, then the answer
+   in plain words (accounts still there, another user or work profile, the phone already set up, a device owner already
+   set, the app missing, the phone maker blocking it) with Android's exact line under it. On success: open Hallow Guard on
+   the phone, set the guardian PIN and add the accounts back.
+
+Every adb command runs **only when you click** (Check the phone / Install / Turn on) and nothing changes on the phone
+otherwise. Honest limits:
+- Android allows a device owner only on a phone with **no accounts** signed in and **no other users** (guest, work profile,
+  Samsung's Secure Folder count too). A phone that was already set up as a work phone may need a **factory reset** first.
+- Some phone makers restrict it (Xiaomi needs an extra "USB debugging (Security settings)" switch; some refuse it from USB).
+- Turning Family protection off later needs the guardian PIN, on the phone.
+- The phone's score isn't part of the PC's family score yet (see the roadmap).
+
 ## Ransomware, network and extensions (new in 1.2)
 
 ![Network (made-up data)](docs/network.png)
@@ -292,6 +327,10 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.12** - Protect a family member's phone: a Family phone page that turns on Hallow Guard for Android's Family protection
+  (device owner) over USB, step by step - finds adb (Guard downloads nothing), checks the phone is connected and allowed,
+  installs Hallow Guard for Android from Hallow Remote's folder if needed, checks there are no accounts (counts and kinds
+  only) and runs `dpm set-device-owner`, explaining Android's answer in plain words. Every command only when you click.
 - **1.11.2** - Update prompts show the full version number (e.g. v1.4.1).
 - **1.11.1** - Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
 - **1.11** - A cleaner, calmer look matching Hallow Hub: the pages as text tabs on top with a More menu and Settings on the

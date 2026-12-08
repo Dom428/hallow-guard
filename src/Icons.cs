@@ -26,9 +26,11 @@ namespace HallowGuard
             { "Refresh", "arrows-rotate" }, { "Loading...", "arrows-rotate" }, { "Save key", "key" }, { "Remove key", "xmark" }, { "Get a free key", "globe" },
             { "Check for updates", "arrows-rotate" }, { "Open data folder", "folder-open" }, { "Show details", "eye" }, { "Open folder", "folder-open" }, { "OK", "check" },
             { "More", "ellipsis" }, { "Settings", "gear" },   // v1.11: the top bar's icon buttons (Tag="icon")
+            { "Check the phone", "arrows-rotate" }, { "Install Hallow Guard on the phone", "download" }, { "Turn on Family protection", "user-shield" }, { "Working...", "arrows-rotate" }, { "Open Google's download page", "arrow-up-right-from-square" },   // v1.12: the Family phone page
         };
         // v1.11: drawn here, not from Font Awesome (Icons.g.cs is generated): the More menu's three dots, in the same 448 x 512 box
         static readonly Dictionary<string, string> Own = new Dictionary<string, string> {
+            { "mobile-screen", "M0 0L0 0M384 512L384 512M16 64C16 28.7 44.7 0 80 0L304 0c35.3 0 64 28.7 64 64l0 384c0 35.3-28.7 64-64 64L80 512c-35.3 0-64-28.7-64-64L16 64zM128 440c0 13.3 10.7 24 24 24l80 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-80 0c-13.3 0-24 10.7-24 24zM304 64l-224 0 0 304 224 0 0-304z" },   // v1.12: the Family phone page (Font Awesome Free 7.3.1's mobile-screen, as in the Hallow phone apps)
             { "ellipsis", "M0 0L0 0M448 512L448 512M8,256 A56,56 0 1 1 120,256 A56,56 0 1 1 8,256 Z M168,256 A56,56 0 1 1 280,256 A56,56 0 1 1 168,256 Z M328,256 A56,56 0 1 1 440,256 A56,56 0 1 1 328,256 Z" },
         };
         static readonly string[][] Prefixes = { new[] { "Update to", "download" } };

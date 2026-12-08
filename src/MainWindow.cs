@@ -1,5 +1,5 @@
 ﻿// Hallow Guard main window: the page list on the left (Overview, Scan, History, Network, Extensions, Ransomware, Hardening,
-// Leftovers, Reports, Settings) and the open page. The v1.2 pages (Network, Extensions, Ransomware) are in Pages12.cs, the v1.6
+// Leftovers, Reports, Family phone, Settings) and the open page. The v1.2 pages (Network, Extensions, Ransomware) are in Pages12.cs, the v1.6
 // Hardening page in PagesHardening.cs.
 using System;
 using System.Collections.Generic;
@@ -109,7 +109,8 @@ namespace HallowGuard
         // the pages in tab order (id, name, the HUD's icon)
         static readonly Tuple<string, string, string>[] Pages = { Tuple.Create("overview", "Overview", "shield-halved"), Tuple.Create("scan", "Scan", "magnifying-glass"), Tuple.Create("history", "History", "clock-rotate-left"),
             Tuple.Create("network", "Network", "globe"), Tuple.Create("extensions", "Extensions", "puzzle-piece"), Tuple.Create("ransomware", "Ransomware", "lock"),
-            Tuple.Create("hardening", "Hardening", "user-shield"), Tuple.Create("leftovers", "Leftovers", "broom"), Tuple.Create("reports", "Reports", "chart-line"), Tuple.Create("settings", "Settings", "gear") };
+            Tuple.Create("hardening", "Hardening", "user-shield"), Tuple.Create("leftovers", "Leftovers", "broom"), Tuple.Create("reports", "Reports", "chart-line"),
+            Tuple.Create("phone", "Family phone", "mobile-screen"), Tuple.Create("settings", "Settings", "gear") };   // v1.12: Family phone (PagesPhone112.cs)
         TabStrip tabs; StackPanel work; ProgressBar workBar; TextBlock workText;
         // v1.11: the More menu - the tabs that don't fit the window, then the rarer actions (also on the Settings page)
         ContextMenu MoreMenu()
@@ -173,6 +174,7 @@ namespace HallowGuard
                 case "hardening": el = HardeningPage(); break;
                 case "reports": el = ReportsPage(); break;
                 case "settings": el = SettingsPage(); break;
+                case "phone": el = PhonePage(); break;   // v1.12
                 default: page = "overview"; el = Look.IsHud ? CyOverviewPage() : OverviewPage(); break;
             }
             if (!Look.IsHud) el.MaxWidth = 1000;   // v1.11: a wide window keeps the page at a readable width, centred

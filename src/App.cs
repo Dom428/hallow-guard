@@ -18,14 +18,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
 [assembly: AssemblyDescription("A friendly safety center on top of Windows' built-in protection")]
-[assembly: AssemblyVersion("1.11.2.0")]
-[assembly: AssemblyFileVersion("1.11.2.0")]
+[assembly: AssemblyVersion("1.12.0.0")]
+[assembly: AssemblyFileVersion("1.12.0.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.11.2";
+        public const string Version = "1.12";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -139,6 +139,10 @@ namespace HallowGuard
             c.SetHardening(FakeHardening.Sample());
             c.SnapSecure(); w.Show("overview"); Snap.Save(w, Path.Combine(dir, "overview-secure.png"), 1040, 720);
             w.Show("hardening"); Snap.Save(w, Path.Combine(dir, "hardening-secure.png"), 1040, 0);
+            // v1.12: the Family phone page - made-up phones in each state (FakePhone; adb never runs), normal and narrow
+            foreach (var st in new[] { "fresh", "noadb", "unauthorized", "install", "accounts", "ready", "done", "error" })
+            { w.SnapPhone(FakePhone.State(st)); w.Show("phone"); Snap.Save(w, Path.Combine(dir, "phone-" + st + ".png"), 1040, 720); Snap.Save(w, Path.Combine(dir, "phone-" + st + "-full.png"), 1040, 0); }
+            foreach (var st in new[] { "fresh", "accounts", "done" }) { w.SnapPhone(FakePhone.State(st)); w.Show("phone"); Snap.Save(w, Path.Combine(dir, "phone-" + st + "-narrow.png"), 900, 620); }
         }
     }
 
