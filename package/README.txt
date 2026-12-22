@@ -8,6 +8,12 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.13
+- Hallow Remote can show the names of the newest threats (up to 10) on your phone:
+  the threat's name, when, how serious and what happened ("removed", "quarantined",
+  "couldn't remove", "waiting for you"...). Only the file's name is shared - never
+  a folder or your user name. Nothing on Guard's own screens changed.
+
 WHAT'S NEW IN 1.12
 - Protect a family member's phone (the new Family phone page): turns on Hallow Guard
   for Android's Family protection over a USB cable, step by step:

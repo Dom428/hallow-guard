@@ -201,7 +201,7 @@ namespace HallowGuard.Tests
 
         static void Page()
         {
-            Ok(Program.Version == "1.12", "1.12: version");
+            Ok(new Version(Program.Version) >= new Version("1.12"), "1.12: version is 1.12 or newer (" + Program.Version + ")");
             var src = Path.Combine(SrcDir(), "MainWindow.cs");
             Ok(File.Exists(src) && File.ReadAllText(src).Contains("Tuple.Create(\"phone\", \"Family phone\", \"mobile-screen\")") && File.ReadAllText(Path.Combine(SrcDir(), "PagesCyber.cs")).Contains("Tuple.Create(\"phone\", \"Family phone\""), "1.12: the Family phone page is in both looks' page lists");
             Ok(File.ReadAllText(Path.Combine(SrcDir(), "Icons.cs")).Contains("{ \"mobile-screen\", \"M0 0L0 0M384 512L384 512M16 64"), "1.12: its icon (Font Awesome mobile-screen)");

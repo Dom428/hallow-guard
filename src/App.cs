@@ -18,14 +18,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
 [assembly: AssemblyDescription("A friendly safety center on top of Windows' built-in protection")]
-[assembly: AssemblyVersion("1.12.0.0")]
-[assembly: AssemblyFileVersion("1.12.0.0")]
+[assembly: AssemblyVersion("1.13.0.0")]
+[assembly: AssemblyFileVersion("1.13.0.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.12";
+        public const string Version = "1.13";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -1000,6 +1000,9 @@ namespace HallowGuard
                 { "lastGuardScan", last == null ? null : last.End }, { "lastGuardScanKind", last == null ? null : last.Kind }, { "lastGuardScanResult", last == null ? null : last.Result },
                 { "scanning", Scanning }, { "scanKind", Scanning ? Current.Kind : null },
                 { "threats", ThreatList == null || ThreatError != null ? null : (object)ThreatList.Count },
+                // v1.13: the newest 10 threats for Hallow Remote's phone page (name, when, severity, kind, plain action, file name only -
+                // never a folder). "threats" stays the count, as before.
+                { "recentThreats", ThreatList == null || ThreatError != null ? null : Threats.Brief(ThreatList, 10) },
                 { "watchDownloads", S.WatchDownloads }, { "weeklyReminder", S.WeeklyReminder }, { "startsWithWindows", StartsWithWindows() }, { "virusTotalKey", S.VtKey != null },
                 { "lastCrash", Crash.LastTime() == null ? null : Family.Time(Crash.LastTime().Value) },
                 // v1.2: ransomware protection, programs open to the network, browser extensions (counts only - no names, addresses or paths)

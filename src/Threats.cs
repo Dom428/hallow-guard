@@ -92,6 +92,63 @@ namespace HallowGuard
             }
             return ok ? "Handled by built-in protection." : "Couldn't finish handling it - open Windows Security.";
         }
+        // v1.13: what happened in a word or two, for other Hallow apps (Remote's phone page): removed / quarantined / cleaned /
+        // blocked / allowed / couldn't remove / couldn't quarantine / couldn't block / couldn't allow / waiting for you / gone /
+        // dealt with / not finished
+        public static string ShortAction(int status, int action, bool ok)
+        {
+            switch (status)
+            {
+                case 2: return "cleaned";
+                case 3: return "quarantined";
+                case 4: return "removed";
+                case 5: return "allowed";
+                case 6: return "blocked";
+                case 102: return "couldn't quarantine";
+                case 103: return "couldn't remove";
+                case 104: return "couldn't allow";
+                case 105: return "gone";
+                case 107: return "couldn't block";
+                case 1:
+                    switch (action)
+                    {
+                        case 2: return ok ? "quarantined" : "couldn't quarantine";
+                        case 3: return ok ? "removed" : "couldn't remove";
+                        case 6: return "allowed";
+                        case 10: return "blocked";
+                    }
+                    return "waiting for you";
+            }
+            return ok ? "dealt with" : "not finished";
+        }
+        // v1.13: the file name only (never a folder): the first resource that looks like a file name, else null
+        public static string FileOnly(IEnumerable<string> paths)
+        {
+            if (paths == null) return null;
+            foreach (var p in paths)
+            {
+                if (string.IsNullOrEmpty(p)) continue;
+                var s = p.Trim().TrimEnd('\\', '/');
+                int cut = Math.Max(s.LastIndexOf('\\'), s.LastIndexOf('/'));
+                if (cut >= 0) s = s.Substring(cut + 1);
+                if (s.IndexOf(':') >= 0 || s.IndexOf('%') >= 0 || s.IndexOf('.') <= 0) continue;   // drives, process:_pid:..., %vars%, folders
+                return s.Length > 80 ? s.Substring(0, 80) : s;
+            }
+            return null;
+        }
+        // v1.13: the newest threats (up to max) for status.json / the status pipe reply: name, when, severity, kind, category,
+        // action (plain words) and file (the file name only, or null)
+        public static List<Dictionary<string, object>> Brief(IEnumerable<ThreatRecord> list, int max)
+        {
+            var r = new List<Dictionary<string, object>>();
+            if (list == null) return r;
+            foreach (var t in list.OrderByDescending(x => x.When ?? DateTime.MinValue).Take(Math.Max(0, max)))
+                r.Add(new Dictionary<string, object> {
+                    { "name", string.IsNullOrEmpty(t.Name) ? "Threat" : t.Name }, { "when", t.When == null ? null : Family.Time(t.When.Value) },
+                    { "severity", t.SeverityText }, { "kind", t.Kind }, { "category", t.Category },
+                    { "action", ShortAction(t.StatusId, t.ActionId, t.ActionOk) }, { "file", FileOnly(t.Paths) } });
+            return r;
+        }
         // "file:_C:\x\y.exe" / "containerfile:_..." / "process:_pid:12,ProcessStart:..." -> the path part
         public static string CleanResource(string r)
         {

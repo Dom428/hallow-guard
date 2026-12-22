@@ -36,7 +36,7 @@ never disables, replaces or weakens Defender.
   account). A lookup sends **only the file's SHA-256** (`GET /api/v3/files/{sha256}`) - files are never uploaded. Without a
   key, "Look up" opens the file's VirusTotal page in your browser.
 - **Hallow family**: the family pipe (`ping`, `status`, `open`, `menu`, `invoke`, `scan quick`, `report`, `quit`), `HallowGuard.exe
-  --cmd "<line>"`, `%APPDATA%\HallowGuard\status.json` (score, last scan, threat count), notifications through Hallow Hub's
+  --cmd "<line>"`, `%APPDATA%\HallowGuard\status.json` (score, last scan, threat count and - new in 1.13 - the newest 10 threats as `recentThreats`), notifications through Hallow Hub's
   icon when it runs, a weekly reminder when nothing was scanned for 7 days (on by default, never a scan by itself), the
   Hallow accent, crash reports kept on this PC, and updates from GitHub with a SHA-256 check.
 
@@ -327,6 +327,11 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.13** - Threat names for Hallow Remote: `status.json` and the `status` pipe reply add `recentThreats`, the newest 10
+  threats from the History - Defender's threat name, when, how serious (`severity`), the kind and Defender's category, what
+  happened in plain words (`removed`, `quarantined`, `cleaned`, `blocked`, `allowed`, `couldn't remove`, `couldn't
+  quarantine`, `couldn't block`, `waiting for you`, `gone`) and the file name only - never a folder or a user name. `threats`
+  stays the count, so older readers work as before. Nothing on Guard's own screens changed.
 - **1.12** - Protect a family member's phone: a Family phone page that turns on Hallow Guard for Android's Family protection
   (device owner) over USB, step by step - finds adb (Guard downloads nothing), checks the phone is connected and allowed,
   installs Hallow Guard for Android from Hallow Remote's folder if needed, checks there are no accounts (counts and kinds

@@ -33,7 +33,7 @@ namespace HallowGuard.Tests
             // the app's settings class reads this once: set it first, so this process uses the test pipe name and never the real data folder
             PipeDir = Path.Combine(Path.GetTempPath(), "HallowGuardPipeTest" + Process.GetCurrentProcess().Id);
             Environment.SetEnvironmentVariable("HALLOW_GUARD_TESTDIR", PipeDir);
-            try { Scores(); Verdicts(); Watcher(); VirusTotal(); if (Environment.GetEnvironmentVariable("HALLOW_GUARD_LIVE_REG_TEST") == "1") StartupRoundTrip(); else Console.WriteLine("skip startup round trip (writes a test key under HKCU; set HALLOW_GUARD_LIVE_REG_TEST=1 to run it)"); Misc(); FamilyTests.All(Ok); V12Tests.All(Ok); V13Tests.All(Ok); V14Tests.All(Ok); V16Tests.All(Ok); V17Tests.All(Ok); V18Tests.All(Ok); V19Tests.All(Ok); V110Tests.All(Ok); V112Tests.All(Ok); PipeAndApp(); }
+            try { Scores(); Verdicts(); Watcher(); VirusTotal(); if (Environment.GetEnvironmentVariable("HALLOW_GUARD_LIVE_REG_TEST") == "1") StartupRoundTrip(); else Console.WriteLine("skip startup round trip (writes a test key under HKCU; set HALLOW_GUARD_LIVE_REG_TEST=1 to run it)"); Misc(); FamilyTests.All(Ok); V12Tests.All(Ok); V13Tests.All(Ok); V14Tests.All(Ok); V16Tests.All(Ok); V17Tests.All(Ok); V18Tests.All(Ok); V19Tests.All(Ok); V110Tests.All(Ok); V112Tests.All(Ok); V113Tests.All(Ok); PipeAndApp(); }
             catch (Exception e) { fail++; Console.WriteLine("FAIL exception: " + e); }
             // the parent key the test keys made, if nothing of the real app is in it
             try { using (var k = Registry.CurrentUser.OpenSubKey(@"Software\HallowGuard")) if (k != null && k.SubKeyCount == 0 && k.ValueCount == 0) { k.Close(); Registry.CurrentUser.DeleteSubKey(@"Software\HallowGuard", false); } } catch { }
@@ -380,6 +380,12 @@ namespace HallowGuard.Tests
                 Ok((string)st["ransomware"] == "off" && net != null && Convert.ToInt32(net["suspicious"]) == 1 && Convert.ToInt32(net["listeners"]) == 5 && ext != null && Convert.ToInt32(ext["high"]) == 2 && Convert.ToInt32(ext["known"]) == 2 && Convert.ToInt32(st["moreScore"]) == 88, "status (1.2): ransomware off, 1 suspicious of 5 listeners, 2 high-risk / 2 known extensions, moreScore 88");
                 var stJson = Family.Json(st);
                 Ok(!stJson.Contains("updsvc") && !stJson.Contains("203.0.113") && !stJson.Contains("PDF Tools"), "status.json has counts only - no program names, addresses or extension names");
+                // v1.13: the newest threats (made-up history) next to the count, file names only
+                var rt = st.ContainsKey("recentThreats") ? st["recentThreats"] as System.Collections.ArrayList : null;
+                var rt0 = rt != null && rt.Count > 0 ? rt[0] as Dictionary<string, object> : null;
+                Ok(rt != null && rt.Count == 3 && Convert.ToInt32(st["threats"]) == 3 && rt0 != null && (string)rt0["name"] == "PUA:Win32/Presenoker" && (string)rt0["action"] == "quarantined" && (string)rt0["file"] == "free-video-converter-setup.exe", "status (1.13): recentThreats lists the 3 made-up threats newest first, threats stays the count");
+                var rtJson = Family.Json(rt);
+                Ok(rt != null && !rtJson.Contains("Alex") && !rtJson.Contains("Users") && !rtJson.Contains("Downloads") && !rtJson.Contains("Old games") && !rtJson.Contains("\\\\"), "status (1.13): no folders or user names in the threat list");
                 // v1.10: recently blocked by Ransomware protection (the made-up log): 5 apps, counts only, the note off by default
                 for (int i = 0; i < 50; i++) { st = status(); if (st != null && st.ContainsKey("cfaBlocked") && st["cfaBlocked"] != null) break; Thread.Sleep(200); }
                 var pub = new Dictionary<string, object>(st); pub.Remove("test"); var pubJson = Family.Json(pub);
