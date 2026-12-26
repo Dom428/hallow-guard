@@ -327,6 +327,7 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.14** - Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
 - **1.13** - Threat names for Hallow Remote: `status.json` and the `status` pipe reply add `recentThreats`, the newest 10
   threats from the History - Defender's threat name, when, how serious (`severity`), the kind and Defender's category, what
   happened in plain words (`removed`, `quarantined`, `cleaned`, `blocked`, `allowed`, `couldn't remove`, `couldn't

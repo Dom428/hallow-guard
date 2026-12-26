@@ -70,7 +70,7 @@ namespace HallowGuard
         // v1.11: one choice of a few (Settings > Look): a quiet pill, filled while it's the chosen one
         public static System.Windows.Controls.Primitives.ToggleButton Pill(string label, bool on, Action click)
         {
-            var b = new System.Windows.Controls.Primitives.ToggleButton { Content = label, Style = S("Pill"), IsChecked = on, Margin = new Thickness(0, 0, 6, 0) };
+            var b = new SwitchToggle { Content = label, Style = S("Pill"), IsChecked = on, Margin = new Thickness(0, 0, 6, 0) };
             b.Click += (s, e) => { b.IsChecked = true; if (click != null) click(); };
             return b;
         }
@@ -97,7 +97,7 @@ namespace HallowGuard
         }
         public static CheckBox Switch(string text, bool on, Action<bool> changed)
         {
-            var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = S("Switch") };
+            var c = new SwitchBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = S("Switch") };
             c.Click += (s, e) => changed(c.IsChecked == true);
             return c;
         }

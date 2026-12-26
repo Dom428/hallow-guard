@@ -72,7 +72,7 @@ namespace HallowGuard
             {
                 if (p.Item1 == "settings") continue;
                 var id = p.Item1;
-                var t = new System.Windows.Controls.Primitives.ToggleButton { Style = Ui.S("Tab"), Content = p.Item2.ToUpperInvariant(), Tag = id };
+                var t = new SwitchToggle { Style = Ui.S("Tab"), Content = p.Item2.ToUpperInvariant(), Tag = id };
                 t.Click += (s, e) => Show(id);
                 tabs.Children.Add(t); nav[id] = t;
             }
@@ -84,7 +84,7 @@ namespace HallowGuard
             var more = Ui.Ghost("More", null, true, "More - pages that don't fit, updates, the data folder, Windows Security");
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
-            var gear = new System.Windows.Controls.Primitives.ToggleButton { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", Padding = new Thickness(9), ToolTip = "Settings", Margin = new Thickness(0) };
+            var gear = new SwitchToggle { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", Padding = new Thickness(9), ToolTip = "Settings", Margin = new Thickness(0) };
             gear.Click += (s, e) => Show("settings"); nav["settings"] = gear;
             right.Children.Add(gear);
             Grid.SetColumn(right, 2); bar.Children.Add(right);

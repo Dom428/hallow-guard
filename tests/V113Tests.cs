@@ -13,7 +13,7 @@ namespace HallowGuard.Tests
         {
             Ok = ok;
             Actions(); Files(); Brief();
-            Ok(Program.Version == "1.13", "1.13: version");
+            Ok(Program.Version == "1.14", "1.13: version");
         }
 
         static void Actions()

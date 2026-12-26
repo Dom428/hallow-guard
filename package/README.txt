@@ -8,6 +8,9 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.14
+- Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
+
 WHAT'S NEW IN 1.13
 - Hallow Remote can show the names of the newest threats (up to 10) on your phone:
   the threat's name, when, how serious and what happened ("removed", "quarantined",
