@@ -20,7 +20,7 @@ namespace HallowGuard
 {
     public static class Look
     {
-        // v1.11: "classic" (the saved name is kept) is now the Hallow look - the calm Hallow Hub 2.28 layout: text tabs on top,
+        // v1.11: "classic" (the saved name is kept) is now the Hallow look - the calm Hallow Hub layout (v1.15: Graphite - an icon bar on the left),
         // quiet buttons, cards without frames, slim scroll bars and a slim status bar - and the default. The HUD looks stay as choices.
         public const string ConsoleName = "console", ClassicName = "classic", CyberBlueName = "cyberblue";
         public static string Current = ClassicName;
@@ -135,12 +135,12 @@ namespace HallowGuard
             else if (Mode.IsLight)
             {
                 // v1.8: Hallow console in light - the family light palette; the accent darkened for lines and text (>= 4.5:1), no glows
-                Bg = B(Mode.LightBg); Panel = B(Mode.LightPanel); PanelHi = B(Mode.LightPanel2); Line = B(Mode.LightLine); LineDim = B("#E6E0EF");
+                Bg = B(Mode.ConBg); Panel = B(Mode.LightPanel); PanelHi = B(Mode.ConPanel2); Line = B(Mode.ConLine); LineDim = B("#E6E0EF");
                 // v1.9: lilac and the status colours are often small text (codes, scores, tags): their text values
-                Text = B(Mode.LightText); Muted = B(Mode.LightMuted); Lilac = B(Mode.LilacText); Green = B(Mode.LightGreenText); Amber = B(Mode.LightAmberText); Red = B(Mode.LightRed); Info = B(Mode.LilacText); Low = B(Mode.LightLow);
+                Text = B(Mode.ConText); Muted = B(Mode.ConMuted); Lilac = B(Mode.LilacText); Green = B(Mode.LightGreenText); Amber = B(Mode.LightAmberText); Red = B(Mode.LightRed); Info = B(Mode.LilacText); Low = B(Mode.LightLow);
                 Console = B("#FBFAFD"); Dim = B("#E2DCEC"); Side = B("#FFFFFF"); Well = B("#F3F0F8");
                 cardTop = Hex("#FFFFFF"); cardBottom = Hex("#FCFBFE"); discIn = Hex("#FFFFFF"); discMid = Hex("#F8F6FB"); discOut = Hex("#EEEAF5");
-                GlowHex = Mode.TextAccent(Valid(accent) ? accent.ToUpperInvariant() : Accent.Default);
+                GlowHex = Mode.ConTextAccent(Valid(accent) ? accent.ToUpperInvariant() : Accent.Default);
                 Glow = B(GlowHex);
                 Node = new SolidColorBrush(Mix(Hex("#FFFFFF"), Hex(GlowHex), 0.10)); Node.Freeze();
             }

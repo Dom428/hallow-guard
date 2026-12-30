@@ -41,13 +41,15 @@ namespace HallowGuard.Tests
             foreach (var kv in refs)
             {
                 var a = kv.Key; var r = kv.Value;
-                Ok(Mode.TextAccent(a) == r[0], "accent " + a + ": text accent " + Mode.TextAccent(a) + " = Hallow Toolkit's " + r[0]);
-                Ok(Mode.LightFill(a) == r[1], "accent " + a + ": light fill " + Mode.LightFill(a) + " = Hallow Toolkit's " + r[1]);
-                Ok(Mode.FillText(Mode.LightFill(a)) == r[2], "accent " + a + ": text on the fill " + Mode.FillText(Mode.LightFill(a)) + " = Hallow Toolkit's " + r[2]);
+                Ok(Mode.ConTextAccent(a) == r[0], "accent " + a + ": text accent " + Mode.ConTextAccent(a) + " = Hallow Toolkit's " + r[0]);
+                Ok(Mode.LightFill(a, Mode.ConText) == r[1] && Mode.LightFill(a) == r[1], "accent " + a + ": light fill " + Mode.LightFill(a) + " = Hallow Toolkit's " + r[1]);
+                Ok(Mode.FillText(r[1], Mode.ConText) == r[2] && (Mode.FillText(r[1]) == "#FFFFFF") == (r[2] == "#FFFFFF"), "accent " + a + ": text on the fill " + Mode.FillText(r[1], Mode.ConText) + " = Hallow Toolkit's " + r[2]);
             }
+            // v1.15: the Hallow look (Graphite) uses the same rule on its own light surface
+            Ok(Mode.TextAccent("#F07820") == "#AE500C" && Mode.TextAccent("#1E3A8A") == "#1E3A8A" && R(Mode.TextAccent("#F07820"), Mode.LightPanel2) >= 4.5, "Graphite light: the orange as text is " + Mode.TextAccent("#F07820") + " (" + R(Mode.TextAccent("#F07820"), Mode.LightPanel2).ToString("0.00") + ":1 on " + Mode.LightPanel2 + ")");
             Ok(Mode.LightFill("#8B5CF6") != "#8B5CF6" && R("#FFFFFF", "#8B5CF6") < 4.5 && R(Accent.OnAccent("#8B5CF6"), "#8B5CF6") < 4.5, "(1.8's violet button: " + Accent.OnAccent("#8B5CF6") + " on #8B5CF6 = " + R(Accent.OnAccent("#8B5CF6"), "#8B5CF6").ToString("0.00") + ":1 - why 1.9 darkens the fill)");
             Ok(Mode.Darken("#8B5CF6", 1.0, "#FFFFFF") == "#8B5CF6", "an accent that already reaches the contrast isn't changed");
-            Ok(R(Mode.LilacText, Mode.LightPanel2) >= 4.5 && Mode.LilacText == "#7758BF" && Mode.LilacText == Mode.Darken(Mode.LightLilac, 4.5, Mode.LightPanel2), "lilac text " + Mode.LilacText + " (" + R(Mode.LilacText, Mode.LightPanel2).ToString("0.00") + ":1 on #EEEAF5)");
+            Ok(R(Mode.LilacText, Mode.ConPanel2) >= 4.5 && Mode.LilacText == "#7758BF" && Mode.LilacText == Mode.Darken(Mode.LightLilac, 4.5, Mode.ConPanel2), "lilac text " + Mode.LilacText + " (" + R(Mode.LilacText, Mode.ConPanel2).ToString("0.00") + ":1 on #EEEAF5)");
         }
 
         static string Res(string name) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) return s == null ? "" : new StreamReader(s).ReadToEnd(); }
@@ -67,45 +69,50 @@ namespace HallowGuard.Tests
                 Ok(SetterValue(acc, "Background") == fill && SetterValue(acc, "Foreground") == ft, "classic light, accent " + a + ": the Accent button is " + ft + " on " + fill + " (" + SetterValue(acc, "Foreground") + " on " + SetterValue(acc, "Background") + ")");
                 var chip = StyleBlock(cl, "Chip");
                 Ok(chip.Contains("x:Key=\"CheckedBg\" Color=\"" + fill + "\"") && chip.Contains("Value=\"" + ft + "\""), "classic light, accent " + a + ": a checked chip is " + ft + " on " + fill);
-                // the hover / pressed wash over the fill (#7A5CC0 at 7% / 14%)
-                foreach (var k in new[] { 0.0, 0.07, 0.14 }) Pair(ft, Over(fill, "#7A5CC0", k), 4.5, "classic Accent button text (accent " + a + (k > 0 ? ", hover/pressed " + k : "") + ")");
+                // the hover / pressed wash over the fill (the text colour at 7% / 14%)
+                foreach (var k in new[] { 0.0, 0.07, 0.14 }) Pair(ft, Over(fill, Mode.LightText, k), 4.5, "classic Accent button text (accent " + a + (k > 0 ? ", hover/pressed " + k : "") + ")");
                 Ok(Regex.IsMatch(cl, "Property=\"CaretBrush\" Value=\"" + ta + "\""), "classic light, accent " + a + ": caret / focus border in the text accent");
 
+                // Hallow console: its own text accent, fill text and surfaces (v1.15: they stay as they were)
+                var tc = Mode.ConTextAccent(a); var fc = Mode.FillText(fill, Mode.ConText);
                 // Hallow console: the Accent button is filled in light; the open page in the list sits on #EEEAF5
-                var co = Accent.ApplyTo(Mode.LightConsole(Res("HallowGuard.ThemeConsole.xaml"), ta, a), a);
+                var co = Accent.ApplyTo(Mode.LightConsole(Res("HallowGuard.ThemeConsole.xaml"), tc, a), a);
                 var cacc = StyleBlock(co, "Accent");
-                Ok(Regex.Matches(cacc, "<GradientStop Color=\"" + fill + "\"").Count == 2 && SetterValue(cacc, "Foreground") == ft, "console light, accent " + a + ": the Accent button is " + ft + " on " + fill);
-                foreach (var k in new[] { 0.0, 0.08, 0.16 }) Pair(ft, Over(fill, "#7A5CC0", k), 4.5, "console Accent button text (accent " + a + (k > 0 ? ", hover/pressed " + k : "") + ")");
+                Ok(Regex.Matches(cacc, "<GradientStop Color=\"" + fill + "\"").Count == 2 && SetterValue(cacc, "Foreground") == fc, "console light, accent " + a + ": the Accent button is " + fc + " on " + fill);
+                foreach (var k in new[] { 0.0, 0.08, 0.16 }) Pair(fc, Over(fill, "#7A5CC0", k), 4.5, "console Accent button text (accent " + a + (k > 0 ? ", hover/pressed " + k : "") + ")");
                 var nav = StyleBlock(co, "Nav");
-                Ok(nav.Contains("<GradientStop Color=\"" + Mode.LightPanel2 + "\" Offset=\"0\"/>") && !Regex.IsMatch(nav, "GradientStop Color=\"#[0-9A-Fa-f]{2}" + a.Substring(1) + "\""), "console light, accent " + a + ": the open page is #EEEAF5 (no accent wash under its text)");
-                Pair(ta, Mode.LightPanel2, 3, "console open-page bar / focus outline (accent " + a + ")");
+                Ok(nav.Contains("<GradientStop Color=\"" + Mode.ConPanel2 + "\" Offset=\"0\"/>") && !Regex.IsMatch(nav, "GradientStop Color=\"#[0-9A-Fa-f]{2}" + a.Substring(1) + "\""), "console light, accent " + a + ": the open page is #EEEAF5 (no accent wash under its text)");
+                Pair(tc, Mode.ConPanel2, 3, "console open-page bar / focus outline (accent " + a + ")");
                 Ok(!Regex.IsMatch(co + cl, "\\{(FILL|FILLTEXT|PANEL2|PANEL2HEX|GREENTEXT)\\}"), "light dictionaries, accent " + a + ": no placeholder left");
 
                 // the accent as text: headings, HALLOW, codes, links - on every light surface (page, panel, card, hover, console)
-                foreach (var bg in new[] { "#FFFFFF", Mode.LightBg, Mode.LightPanel2, "#FCFBFE", "#FBFAFD" })
+                foreach (var bg in new[] { "#FFFFFF", Mode.LightBg, Mode.LightPanel2 })
                     Pair(ta, bg, 4.5, "accent text (accent " + a + ")");
+                foreach (var bg in new[] { "#FFFFFF", Mode.ConBg, Mode.ConPanel2, "#FCFBFE", "#FBFAFD" })
+                    Pair(tc, bg, 4.5, "console accent text (accent " + a + ")");
                 // classic: a "New" chip in the accent with its text
                 Pair(Mode.FillText(ta), ta, 4.5, "classic accent chip text (accent " + a + ")");
                 // a checked console toggle: the text on the accent wash (#40 = 25%)
-                Pair(Mode.LightText, Over("#FFFFFF", a, 0.25), 4.5, "console checked toggle text (accent " + a + ")");
-                Pair(Mode.LightText, Over("#FFFFFF", a, 0.25 + 0.75 * 0.16), 4.5, "console checked toggle text, pressed (accent " + a + ")");
+                Pair(Mode.ConText, Over("#FFFFFF", a, 0.25), 4.5, "console checked toggle text (accent " + a + ")");
+                Pair(Mode.ConText, Over("#FFFFFF", a, 0.25 + 0.75 * 0.16), 4.5, "console checked toggle text, pressed (accent " + a + ")");
             }
-            var c2 = Mode.LightConsole(Res("HallowGuard.ThemeConsole.xaml"), Mode.TextAccent(Accent.Default));
+            var c2 = Mode.LightConsole(Res("HallowGuard.ThemeConsole.xaml"), Mode.ConTextAccent(Accent.Default));
             Ok(c2.Contains("<Setter TargetName=\"word\" Property=\"Foreground\" Value=\"" + Mode.LightGreenText + "\"/>"), "console light: the switch's ON word in the status-text green");
             Pair(Mode.LightGreenText, "#DDF1E5", 4.5, "switch ON word on its green track");
-            Pair(Mode.LightMuted, Mode.LightPanel, 4.5, "switch OFF word on its track");
+            Pair(Mode.ConMuted, Mode.LightPanel, 4.5, "switch OFF word on its track");
         }
 
         // status colours as text and icons on the light surfaces, and on their own see-through tag / number-box tints
         static void Status()
         {
-            var surfaces = new[] { "#FFFFFF", Mode.LightBg, "#FCFBFE", "#FBFAFD", Over("#FBFAFD", Mode.LilacText, 0.12 * 0.35) };
-            foreach (var fg in new[] { Mode.LightGreenText, Mode.LightAmberText, Mode.LightRed, Mode.LilacText, Mode.LightMuted, Mode.LightText, Mode.LightInfo })
+            var surfaces = new[] { "#FFFFFF", Mode.LightBg, Mode.ConBg, "#FCFBFE", "#FBFAFD", Over("#FBFAFD", Mode.LilacText, 0.12 * 0.35) };
+            foreach (var fg in new[] { Mode.LightGreenText, Mode.LightAmberText, Mode.LightRed, Mode.LilacText, Mode.LightMuted, Mode.LightText, Mode.ConMuted, Mode.ConText, Mode.LightInfo })
             {
                 foreach (var bg in surfaces) Pair(fg, bg, 4.5, "status / secondary text");
                 foreach (var bg in new[] { "#FFFFFF", "#FCFBFE" }) foreach (var k in new[] { 0.08, 0.10 }) Pair(fg, Over(bg, fg, k), 4.5, "tag (10%) / number-box (light 8%) text on its own " + (int)Math.Round(k * 100) + "% tint");
             }
-            foreach (var fg in new[] { Mode.LilacText, Mode.LightMuted, Mode.LightText, Mode.LightNav }) Pair(fg, Mode.LightPanel2, 4.5, "nav / hover text");
+            foreach (var fg in new[] { Mode.LilacText, Mode.ConMuted, Mode.ConText, Mode.ConNav }) Pair(fg, Mode.ConPanel2, 4.5, "nav / hover text");
+            foreach (var fg in new[] { Mode.LightMuted, Mode.LightText, Mode.LightNav }) Pair(fg, Mode.LightPanel2, 4.5, "icon bar / hover text (Graphite)");
             foreach (var fg in new[] { Mode.LightGreen, Mode.LightAmber, Mode.LightRed, Mode.LightGreenText, Mode.LightAmberText }) Pair(fg, Mode.LightBg, 3, "status icon / LED");
         }
 
@@ -119,7 +126,7 @@ namespace HallowGuard.Tests
                 foreach (var a in Accents)
                 {
                     HallowGuard.Hud.Use("console", a);
-                    Ok(H(HallowGuard.Hud.Glow) == Mode.TextAccent(a), "console light, accent " + a + ": the glow (headings, bars) is the text accent");
+                    Ok(H(HallowGuard.Hud.Glow) == Mode.ConTextAccent(a), "console light, accent " + a + ": the glow (headings, bars) is the text accent");
                     foreach (var bg in new[] { HallowGuard.Hud.Panel, HallowGuard.Hud.Bg, HallowGuard.Hud.PanelHi, HallowGuard.Hud.CardTop, HallowGuard.Hud.CardBottom, HallowGuard.Hud.Console, HallowGuard.Hud.Side })
                         foreach (var fg in new[] { HallowGuard.Hud.Glow, HallowGuard.Hud.Lilac, HallowGuard.Hud.Muted, HallowGuard.Hud.Text, HallowGuard.Hud.Green, HallowGuard.Hud.Amber, HallowGuard.Hud.Red, HallowGuard.Hud.Info })
                             Pair(H(fg), H(bg), 4.5, "console text (accent " + a + ")");
@@ -149,8 +156,8 @@ namespace HallowGuard.Tests
                     Pair(H(Ui.OnStatus), H(c), 4.5, "classic to-do number on its circle");
                 }
                 foreach (var c in new[] { Mode.LightMuted, Mode.LightLine }) Pair(Mode.FillText(c), c, 4.5, "classic grey chip text");
-                foreach (var a in Accents) { var ta = Mode.TextAccent(a); Pair(ta, "#E4DCF3", 3, "classic open page: accent icon/line on #E4DCF3 (accent " + a + ")"); }
-                Pair(Mode.LightText, "#E4DCF3", 4.5, "classic open page text");
+                foreach (var a in Accents) { var ta = Mode.TextAccent(a); Pair(ta, Mode.LightPanel2, 3, "classic open page: accent icon/line (accent " + a + ")"); }
+                Pair(Mode.LightText, Mode.LightPanel2, 4.5, "classic open page text");
                 foreach (var fg in new[] { Mode.LightText, Mode.LightMuted }) Pair(fg, Mode.LightPanel2, 4.5, "classic button / hover text");
             }
             finally { Mode.IsLight = keepLight; Look.Current = keepLook; }

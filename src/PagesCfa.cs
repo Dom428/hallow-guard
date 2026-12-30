@@ -28,7 +28,7 @@ namespace HallowGuard
             var apps = c.BlockedApps ?? new List<BlockedApp>();
             var read = c.Blocks;
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-            var allow = Ui.Btn("Allow in Windows Security", () => c.RunFix(CfaBlocks.AllowPage), (full || Look.IsHud) && (apps.Count > 0 || (read != null && !read.Readable)),   // v1.11: on the Overview the accent stays for Quick scan
+            var allow = Ui.Btn("Allow in Windows Security", () => c.RunFix(CfaBlocks.AllowPage), Look.IsHud && (apps.Count > 0 || (read != null && !read.Readable)),   // v1.11: the accent stays for the page's main action (Quick scan / Open Ransomware protection)
                 "Opens Windows Security > Ransomware protection > Allow an app through Controlled folder access. Windows asks for admin; Hallow Guard never adds apps itself.");
             allow.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(allow, Dock.Right); head.Children.Add(allow);
             bool problem = read != null && !read.Readable;

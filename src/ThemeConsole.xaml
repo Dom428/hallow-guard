@@ -257,4 +257,56 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Height" Value="6"/>
     </Style>
+    <!-- v1.15: the menu rows this look always had, and the family's icon bar in its colours (this look keeps its own page list) -->
+    <Style TargetType="MenuItem">
+        <Setter Property="Foreground" Value="#ECE8F4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="10,7,18,7">
+                        <StackPanel Orientation="Horizontal">
+                            <ContentPresenter ContentSource="Icon" Width="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="b" Property="Background" Value="#3A3248"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <SolidColorBrush x:Key="BarLine" Color="#3A3248"/>
+    <Style x:Key="Rail" TargetType="ToggleButton">
+        <Setter Property="Foreground" Value="#9790A8"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Width" Value="46"/><Setter Property="Height" Value="46"/>
+        <Setter Property="Margin" Value="0,0,0,6"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="ToolTipService.Placement" Value="Right"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="150"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Grid>
+                        <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="2"/>
+                        <Border x:Name="hl" Background="{TemplateBinding Foreground}" Opacity="0" CornerRadius="2"/>
+                        <Path Data="{Binding Icon, RelativeSource={RelativeSource TemplatedParent}}" Fill="{TemplateBinding Foreground}" Stretch="Uniform" Width="18" Height="18"/>
+                        <Border x:Name="f" BorderBrush="{TemplateBinding Foreground}" BorderThickness="0" CornerRadius="2"/>
+                        <Border x:Name="bd" Background="#F07820" CornerRadius="2" MinWidth="16" Height="16" Padding="4,0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,3,2,0">
+                            <TextBlock Text="{Binding Badge, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#1A0E04" FontSize="10" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Badge, RelativeSource={RelativeSource Self}}" Value=""><Setter TargetName="bd" Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="hl" Property="Opacity" Value="0.08"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="f" Property="BorderThickness" Value="1.5"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="b" Property="Background" Value="#221C2E"/><Setter Property="Foreground" Value="#ECE8F4"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

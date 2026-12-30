@@ -8,6 +8,11 @@ HOW TO INSTALL
 2. Right-click the zip > Extract All
 3. Double-click INSTALL.bat (no admin needed)
 
+WHAT'S NEW IN 1.15
+- A new look: neutral black or clean white, rounder corners, the pages as icons in
+  a slim bar on the left (hover for the name). Hallow console and Cyber blue look
+  as before.
+
 WHAT'S NEW IN 1.14
 - Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
 

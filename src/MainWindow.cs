@@ -57,41 +57,28 @@ namespace HallowGuard
         {
             Ui.Restyle(this);
             if (Look.IsHud) { CyRebuild(); return; }
-            // v1.11: the Hallow look (as Hallow Hub 2.28): the pages as text tabs on top, a More menu and Settings on the right, the
-            // page under them and a slim status bar at the bottom for what runs in the background
+            // v1.15: Graphite - the pages as icons in a slim bar on the left (the name shows on hover), More and Settings at its bottom,
+            // the page next to it and a quiet status line under it for what runs in the background
             var root = new DockPanel();
-            var bar = new Grid { Height = 52 };
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            bar.ColumnDefinitions.Add(new ColumnDefinition());
-            bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            var logo = Ui.Header("GUARD", 16); logo.Margin = new Thickness(18, 0, 14, 0); logo.VerticalAlignment = VerticalAlignment.Center;
-            logo.ToolTip = "Hallow Guard " + Program.Version + " - your safety center, on top of Windows' built-in protection";
-            bar.Children.Add(logo);
-            nav.Clear(); tabs = new TabStrip { ClipToBounds = true };
+            var rail = new Rail(Ui.AppIcon(), "Hallow Guard " + Program.Version + " - your safety center, on top of Windows' built-in protection");
+            DockPanel.SetDock(rail, Dock.Left); root.Children.Add(rail);
+            nav.Clear();
             foreach (var p in Pages)
             {
-                if (p.Item1 == "settings") continue;
-                var id = p.Item1;
-                var t = new SwitchToggle { Style = Ui.S("Tab"), Content = p.Item2.ToUpperInvariant(), Tag = id };
-                t.Click += (s, e) => Show(id);
-                tabs.Children.Add(t); nav[id] = t;
+                var id = p.Item1; var b = new RailButton(p.Item2, p.Item3, p.Item2) { Tag = id };
+                b.Click += (s, e) => Show(id); nav[id] = b;
+                if (id != "settings") rail.Pages.Children.Add(b);
             }
-            Grid.SetColumn(tabs, 1); bar.Children.Add(tabs);
-            var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 12, 0) };
+            var more = new RailButton("More", "ellipsis", "More: updates, the data folder, Windows Security");
+            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Right; m.Closed += (s2, e2) => more.IsChecked = false; more.IsChecked = true; m.IsOpen = true; };
+            rail.End.Children.Add(more); rail.End.Children.Add(nav["settings"]);
+            // an update that's ready: its button above the page, on the right (nothing there otherwise)
             updateBtn = Ui.Btn("Update", () => c.InstallUpdate()); updateBtn.Visibility = c.PendingUpdate == null ? Visibility.Collapsed : Visibility.Visible;
             if (c.PendingUpdate != null) updateBtn.Content = "Update to v" + Updater.Ver(c.PendingUpdate.Version);
-            right.Children.Add(updateBtn);
-            var more = Ui.Ghost("More", null, true, "More - pages that don't fit, updates, the data folder, Windows Security");
-            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom; m.IsOpen = true; };
-            right.Children.Add(more);
-            var gear = new SwitchToggle { Content = "Settings", Style = Ui.S("Ghost"), Tag = "icon", Padding = new Thickness(9), ToolTip = "Settings", Margin = new Thickness(0) };
-            gear.Click += (s, e) => Show("settings"); nav["settings"] = gear;
-            right.Children.Add(gear);
-            Grid.SetColumn(right, 2); bar.Children.Add(right);
-            var top = new Border { Child = bar, BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(0, 0, 0, 1) };
-            DockPanel.SetDock(top, Dock.Top); root.Children.Add(top);
-            // the status bar: background work on the left (a slim progress bar while something runs), messages, what Guard is
-            var sb = new DockPanel { Height = 30, Margin = new Thickness(18, 0, 18, 0) };
+            updateBtn.HorizontalAlignment = HorizontalAlignment.Right; updateBtn.Margin = new Thickness(24, 14, 24, 0);
+            DockPanel.SetDock(updateBtn, Dock.Top); root.Children.Add(updateBtn);
+            // the status line: background work on the left (a slim progress bar while something runs), messages, what Guard is
+            var sb = new DockPanel { Height = 34, Margin = new Thickness(24, 0, 24, 2) };
             var who = Ui.Muted("Uses Windows' built-in protection - not an antivirus of its own  \u00B7  v" + Program.Version, 11); who.VerticalAlignment = VerticalAlignment.Center; who.TextWrapping = TextWrapping.NoWrap; who.Margin = new Thickness(16, 0, 0, 0);
             DockPanel.SetDock(who, Dock.Right); sb.Children.Add(who);
             work = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
@@ -100,30 +87,22 @@ namespace HallowGuard
             work.Children.Add(workBar); work.Children.Add(workText);
             DockPanel.SetDock(work, Dock.Left); sb.Children.Add(work);
             state = OneLine(Ui.T(state == null ? "" : state.Text, 11.5, false, Ui.R("Muted"))); state.VerticalAlignment = VerticalAlignment.Center; sb.Children.Add(state);
-            var bottom = new Border { Child = sb, BorderBrush = Ui.R("Line"), BorderThickness = new Thickness(0, 1, 0, 0) };
-            DockPanel.SetDock(bottom, Dock.Bottom); root.Children.Add(bottom);
+            DockPanel.SetDock(sb, Dock.Bottom); root.Children.Add(sb);
             content = new Border(); root.Children.Add(content);
             Content = root;
             Show(page);
         }
-        // the pages in tab order (id, name, the HUD's icon)
+        // the pages in order (id, name, icon)
         static readonly Tuple<string, string, string>[] Pages = { Tuple.Create("overview", "Overview", "shield-halved"), Tuple.Create("scan", "Scan", "magnifying-glass"), Tuple.Create("history", "History", "clock-rotate-left"),
             Tuple.Create("network", "Network", "globe"), Tuple.Create("extensions", "Extensions", "puzzle-piece"), Tuple.Create("ransomware", "Ransomware", "lock"),
             Tuple.Create("hardening", "Hardening", "user-shield"), Tuple.Create("leftovers", "Leftovers", "broom"), Tuple.Create("reports", "Reports", "chart-line"),
             Tuple.Create("phone", "Family phone", "mobile-screen"), Tuple.Create("settings", "Settings", "gear") };   // v1.12: Family phone (PagesPhone112.cs)
-        TabStrip tabs; StackPanel work; ProgressBar workBar; TextBlock workText;
-        // v1.11: the More menu - the tabs that don't fit the window, then the rarer actions (also on the Settings page)
+        StackPanel work; ProgressBar workBar; TextBlock workText;
+        // v1.11: the More menu - the rarer actions (also on the Settings page)
         ContextMenu MoreMenu()
         {
             var m = new ContextMenu();
             Func<string, string, Action, MenuItem> mi = (text, icon, act) => { var x = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, Ui.R("Text")) }; x.Click += (s, e) => act(); return x; };
-            if (tabs != null)
-                foreach (var h in tabs.Hidden)
-                {
-                    var id = (string)((FrameworkElement)h).Tag; var p = Pages.First(x => x.Item1 == id);
-                    m.Items.Add(mi(p.Item2, p.Item3, () => Show(id)));
-                }
-            if (m.Items.Count > 0) m.Items.Add(new Separator { Background = Ui.R("Line"), Margin = new Thickness(6, 4, 6, 4) });
             m.Items.Add(mi("Check for updates", "arrows-rotate", () => c.CheckForUpdate(true)));
             m.Items.Add(mi("Open data folder", "folder-open", () => { try { Directory.CreateDirectory(GuardSettings.Dir); System.Diagnostics.Process.Start("explorer.exe", "\"" + GuardSettings.Dir + "\""); } catch { } }));
             m.Items.Add(mi("Windows Security", "shield-halved", () => c.RunFix("windowsdefender://threat")));
@@ -157,10 +136,9 @@ namespace HallowGuard
             page = p;
             foreach (var kv in nav)
             {
-                var tb = kv.Value as System.Windows.Controls.Primitives.ToggleButton;   // v1.11: the tabs and Settings' gear (Hallow look)
+                var tb = kv.Value as System.Windows.Controls.Primitives.ToggleButton;   // the icon bar's buttons (Hallow look)
                 if (tb != null) tb.IsChecked = kv.Key == p; else kv.Value.Tag = kv.Key == p ? "on" : null;
             }
-            if (tabs != null) tabs.InvalidateArrange();
             elapsed = null; Anim.Clear(); cyTick = null;
             FrameworkElement el;
             switch (p)
@@ -193,16 +171,16 @@ namespace HallowGuard
             if (sub != null) sp.Children.Add(Ui.Muted(sub, 12.5, 16)); else sp.Children.Add(new Border { Height = 8 });
             return sp;
         }
-        // v1.11: a card is a slightly lighter surface - no frame, 10 px corners
+        // v1.11: a card is a slightly lighter surface - no frame, round corners
         static Border Card(UIElement child, double bottom = 10)
         {
             if (Look.IsHud) return Hud.Card(child, new Thickness(16, 12, 16, 12), bottom);
-            return new Border { Child = child, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 0, bottom) };
+            return new Border { Child = child, Background = Ui.R("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 0, bottom) };
         }
         static FrameworkElement Chip(string text, Brush color)
         {
             if (Look.IsHud) return Hud.Tag(text, color);
-            var b = new Border { CornerRadius = new CornerRadius(9), Padding = new Thickness(8, 2, 8, 2), Background = color, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(8, 2, 8, 2), Background = color, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
             // v1.9: light = dark or white text, whichever reads better on the chip (a grey "Line" chip gets dark text)
             b.Child = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Mode.IsLight ? Ui.B(Mode.FillText(Hud.HexOf(color))) : Ui.OnStatus };
             return b;
@@ -323,7 +301,7 @@ namespace HallowGuard
         }
         static FrameworkElement GroupChip(string name, int? score)
         {
-            var b = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(10, 4, 10, 4), Background = Ui.R("Panel"), Margin = new Thickness(0, 0, 8, 8) };
+            var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 4, 10, 4), Background = Ui.R("Panel"), Margin = new Thickness(0, 0, 8, 8) };
             var t = new TextBlock { FontSize = 12 };
             t.Inlines.Add(new System.Windows.Documents.Run(name + "  ") { Foreground = Ui.R("Muted") });
             t.Inlines.Add(new System.Windows.Documents.Run(score == null ? "-" : score.ToString()) { FontWeight = FontWeights.Bold, Foreground = score == null ? Ui.R("Muted") : ScoreBrush(score.Value) });
@@ -628,44 +606,6 @@ namespace HallowGuard
                 ab.Children.Add(Ui.Muted("•  " + part, 11.5, 3));
             sp.Children.Add(Card(ab));
             return sp;
-        }
-    }
-
-    // v1.11: the page tabs on top - as many as fit, in order; the others go to the More menu (never the open one: it takes the
-    // place of the last tab that fits). Hidden tabs are placed outside the strip, which clips them.
-    public class TabStrip : Panel
-    {
-        public readonly List<UIElement> Hidden = new List<UIElement>();
-        protected override Size MeasureOverride(Size avail)
-        {
-            double w = 0, h = 0;
-            foreach (UIElement k in InternalChildren) { k.Measure(new Size(double.PositiveInfinity, avail.Height)); w += k.DesiredSize.Width; h = Math.Max(h, k.DesiredSize.Height); }
-            return new Size(double.IsInfinity(avail.Width) ? w : Math.Min(w, avail.Width), h);
-        }
-        protected override Size ArrangeOverride(Size size)
-        {
-            var kids = InternalChildren.Cast<UIElement>().ToList();
-            var show = Fit(kids.Select(k => k.DesiredSize.Width).ToList(), kids.FindIndex(k => k is System.Windows.Controls.Primitives.ToggleButton && ((System.Windows.Controls.Primitives.ToggleButton)k).IsChecked == true), size.Width);
-            Hidden.Clear(); double x = 0;
-            for (int i = 0; i < kids.Count; i++)
-            {
-                var w = kids[i].DesiredSize.Width;
-                if (show[i]) { kids[i].Arrange(new Rect(x, 0, w, size.Height)); x += w; }
-                else { kids[i].Arrange(new Rect(size.Width + 2000, 0, w, size.Height)); Hidden.Add(kids[i]); }
-            }
-            return size;
-        }
-        // which tabs show: the first ones that fit; the open one (index on, -1 = none) always, in place of the last ones before it
-        public static bool[] Fit(IList<double> widths, int on, double room)
-        {
-            var show = new bool[widths.Count]; double used = 0;
-            for (int i = 0; i < widths.Count && used + widths[i] <= room + 0.5; i++) { show[i] = true; used += widths[i]; }
-            if (on >= 0 && on < widths.Count && !show[on])
-            {
-                show[on] = true; used += widths[on];
-                for (int i = widths.Count - 1; i >= 0 && used > room + 0.5; i--) if (show[i] && i != on) { show[i] = false; used -= widths[i]; }
-            }
-            return show;
         }
     }
 

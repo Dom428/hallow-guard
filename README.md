@@ -180,17 +180,16 @@ Security / Settings page, open Windows features, or show the steps - Hallow Guar
 - They form the **Hardening** group: its own score, at most 10 points off the family score (lightly: 1-4 points per item),
   and the to-do list. `status.json` adds `hardeningScore` only.
 
-## The Hallow look (new in 1.11)
+## The Hallow look (1.11, Graphite since 1.15)
 
-A cleaner, calmer look matching Hallow Hub 2.28 - and the new default:
+The calm family look, as in Hallow Hub - and the default. 1.15 made it neutral black or clean white, with rounder corners:
 
-- **Text tabs on top** (Overview, Scan, History, Network, Extensions, Ransomware, Hardening, Leftovers, Reports) with the accent
-  underline on the open page; **More** (the three dots) and **Settings** (the gear) on the right. In a narrow window the tabs
-  that don't fit move into More - the open page's tab always shows. More also has Check for updates, Open data folder and
-  Windows Security (they're still on the Settings page too).
+- **An icon bar on the left** (Overview, Scan, History, Network, Extensions, Ransomware, Hardening, Leftovers, Reports, Family
+  phone) - hover an icon for its name; **More** (the three dots) and **Settings** (the gear) at the bottom. More has Check for
+  updates, Open data folder and Windows Security (they're still on the Settings page too).
 - **One accent per page** - Quick scan on the Overview, Start the hunt on Leftovers, and so on. Other buttons are quiet (a soft
   fill, no line); Settings > Look and *How often* are quiet pills.
-- **Cards without frames** (a slightly lighter surface, 10 px corners), small UPPERCASE section labels, 24 px page margins.
+- **Cards without frames** (a slightly lighter surface, round corners), small UPPERCASE section labels, 24 px page margins.
 - **Warnings stay loud**: red / amber / green icons, chips, scores and the score ring are unchanged.
 - **Slim scroll bars** and a **slim status bar** at the bottom: a thin progress bar and what runs in the background (a scan
   and its time, the leftover hunt, a check), Guard's messages, and that it uses Microsoft Defender's engine.
@@ -327,6 +326,7 @@ account can open Defender's log (it passes either way). No test changes a Defend
 
 ## What's new
 
+- **1.15** - A new look: neutral black or clean white, rounder corners, the pages as icons in a slim bar on the left (hover for the name). Hallow console and Cyber blue look as before.
 - **1.14** - Switches, tabs and option buttons work for screen readers and other accessibility tools (before, they only looked switched: nothing was saved).
 - **1.13** - Threat names for Hallow Remote: `status.json` and the `status` pipe reply add `recentThreats`, the newest 10
   threats from the History - Defender's threat name, when, how serious (`severity`), the kind and Defender's category, what

@@ -116,7 +116,7 @@ namespace HallowGuard.Tests
             {
                 foreach (var fg in new[] { Mode.LightText, Mode.LightMuted, Mode.LightLilac, Mode.LightNav, Mode.LightRed, Mode.LightInfo, Mode.TextAccent(Accent.Default) })
                     Ok(Mode.Ratio(fg, bg) >= 4.5, "light text " + fg + " on " + bg + ": " + Mode.Ratio(fg, bg).ToString("0.00") + ":1 (>= 4.5)");
-                foreach (var fg in new[] { Mode.LightGreen, Mode.LightAmber, Mode.LightLow, "#8F87A3" })
+                foreach (var fg in new[] { Mode.LightGreen, Mode.LightAmber, Mode.LightLow, "#7D838E" })
                     Ok(Mode.Ratio(fg, bg) >= 3, "light status colour / icon / control " + fg + " on " + bg + ": " + Mode.Ratio(fg, bg).ToString("0.00") + ":1 (>= 3)");
             }
             foreach (var fg in new[] { Mode.LightText, Mode.LightMuted, Mode.LightNav })
@@ -131,14 +131,15 @@ namespace HallowGuard.Tests
         static string[] Keys(string x) { return Regex.Matches(x, "x:Key=\"([^\"]+)\"").Cast<Match>().Select(m => m.Groups[1].Value).ToArray(); }
         static void Dictionaries()
         {
-            foreach (var pair in new[] { Tuple.Create("HallowGuard.Theme.xaml", "Hallow classic", new[] { "#16121C", "#211B2A", "#2E2639", "#3A3248", "#ECE8F4", "#8F88A0", "#2A2333", "#241E2E", "#1A1522" }),
+            foreach (var pair in new[] { Tuple.Create("HallowGuard.Theme.xaml", "Hallow classic", new[] { "#0F1114", "#16191D", "#1F2329", "#292E35", "#ECEEF1", "#8F959F", "#1E2227", "#1A1D22", "#131518", "#22262D" }),
                                          Tuple.Create("HallowGuard.ThemeConsole.xaml", "Hallow console", new[] { "#14101B", "#1C1726", "#221C2E", "#3A3248", "#ECE8F4", "#9790A8", "#1E1829", "#120E18", "#D6D0E2" }) })
             {
-                var dark = Res(pair.Item1); var ta = Mode.TextAccent(Accent.Default);
+                var dark = Res(pair.Item1); var ta = pair.Item1.Contains("Console") ? Mode.ConTextAccent(Accent.Default) : Mode.TextAccent(Accent.Default);
                 var light = pair.Item1.Contains("Console") ? Mode.LightConsole(dark, ta) : Mode.LightClassic(dark, ta);
                 Ok(dark.Length > 0 && Keys(dark).SequenceEqual(Keys(light)), pair.Item2 + " light: the same resource keys, only the values swap");
                 Ok(pair.Item3.All(h => light.IndexOf(h, StringComparison.OrdinalIgnoreCase) < 0), pair.Item2 + " light: none of the dark backgrounds / text colours left");
-                Ok(light.Contains("\"" + Mode.LightBg + "\"") && light.Contains("\"" + Mode.LightText + "\"") && light.Contains("\"" + Mode.LightMuted + "\""), pair.Item2 + " light: the family's light background, text and muted text");
+                var con = pair.Item1.Contains("Console");
+                Ok(light.Contains("\"" + (con ? Mode.ConBg : Mode.LightBg) + "\"") && light.Contains("\"" + (con ? Mode.ConText : Mode.LightText) + "\"") && light.Contains("\"" + (con ? Mode.ConMuted : Mode.LightMuted) + "\""), pair.Item2 + " light: the family's light background, text and muted text");
                 Ok(Regex.Matches(light, "<DropShadowEffect[^>]*>").Cast<Match>().All(m => m.Value.Contains("Opacity=\"0\"")), pair.Item2 + " light: no glows");
                 Ok(Regex.IsMatch(light, "Property=\"CaretBrush\" Value=\"" + ta + "\""), pair.Item2 + " light: the caret (thin line) uses the darkened accent");
                 Ok(Regex.Matches(light, "#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b").Count == Regex.Matches(dark, "#[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?\\b").Count, pair.Item2 + " light: every colour stays well-formed");
@@ -161,19 +162,20 @@ namespace HallowGuard.Tests
                 Ok(H(Hud.Bg) == "#F6F4FA" && H(Hud.Panel) == "#FFFFFF" && H(Hud.PanelHi) == "#EEEAF5" && H(Hud.Line) == "#DAD3E6", "Hallow console light: background / panel / panel 2 / border from the spec");
                 Ok(H(Hud.Text) == "#1E1A26" && H(Hud.Muted) == "#6B6478" && H(Hud.Lilac) == Mode.LilacText, "Hallow console light: text / muted / lilac from the spec (v1.9: lilac darkened for text on #EEEAF5)");
                 Ok(H(Hud.Green) == Mode.LightGreenText && H(Hud.Amber) == Mode.LightAmberText && H(Hud.Red) == "#C2333F", "Hallow console light: the light status colours (v1.9: their text values #1B7A44 / #8F5B00)");
-                Ok(H(Hud.Glow) == Mode.TextAccent(Accent.Default) && Hud.Ratio(Hud.C(Hud.Glow), Hud.C(Hud.Bg)) >= 4.5, "Hallow console light: the glow is the darkened accent (lines and text read)");
+                Ok(H(Hud.Glow) == Mode.ConTextAccent(Accent.Default) && Hud.Ratio(Hud.C(Hud.Glow), Hud.C(Hud.Bg)) >= 4.5, "Hallow console light: the glow is the darkened accent (lines and text read)");
                 Ok(Hud.Fx(new System.Windows.Media.Effects.DropShadowEffect()) == null, "Hallow console light: no glow effects");
                 Ok(Hud.Ratio(Hud.C(Hud.Text), Hud.C(Hud.CardTop)) >= 4.5 && Hud.Ratio(Hud.C(Hud.Muted), Hud.C(Hud.CardBottom)) >= 4.5 && Hud.Ratio(Hud.C(Hud.Muted), Hud.C(Hud.Console)) >= 4.5, "Hallow console light: text and muted text on the cards and the console");
                 Hud.Use("console", "#3399FF");
-                Ok(H(Hud.Glow) == Mode.TextAccent("#3399FF"), "Hallow console light: another accent is darkened the same way");
+                Ok(H(Hud.Glow) == Mode.ConTextAccent("#3399FF"), "Hallow console light: another accent is darkened the same way");
                 Look.Current = "classic";
                 Ok(H(Ui.Green) == Mode.LightGreenText && H(Ui.Amber) == Mode.LightAmberText && H(Ui.Red) == "#C2333F" && H(Ui.OnStatus) == "#FFFFFF", "Hallow classic light: the light status colours, white on the badges");
                 Look.Current = "cyberblue"; Hud.Use("cyberblue", Accent.Default);
                 Ok(H(Hud.Bg) == "#070B12" && H(Hud.Glow) == "#22E1FF", "Cyber blue: the dark cyan palette, whatever the mode");
                 Mode.IsLight = false; Look.Current = "console"; Hud.Use("console", Accent.Default);
                 Ok(H(Hud.Bg) == "#14101B" && H(Hud.Glow) == "#F07820" && Hud.Fx(new System.Windows.Media.Effects.DropShadowEffect()) != null, "dark: exactly today's Hallow console (glows included)");
-                var tl = TrayColors.For(true); var td = TrayColors.For(false);
-                Ok(tl.Back.R == 0xFF && tl.Fore.R == 0x1E && td.Back.R == 0x21 && td.Fore.R == 0xEC, "the tray menu follows: light panel + dark text, or the dark ones");
+                var tl = TrayColors.For(true); var td = TrayColors.For(false); var hl = TrayColors.For(true, true); var hd = TrayColors.For(false, true);
+                Ok(hl.Back.R == 0xFF && hl.Fore.R == 0x1E && hd.Back.R == 0x21 && hd.Fore.R == 0xEC, "the tray menu in Hallow console / Cyber blue: the colours it had");
+                Ok(tl.Back.R == 0xFF && tl.Fore.R == 0x16 && td.Back.R == 0x16 && td.Fore.R == 0xEC, "the tray menu follows: light panel + dark text, or the dark ones");
             }
             finally { Mode.IsLight = keepLight; Look.Current = keepLook; Hud.Use(keepLook, Accent.Default); }
         }

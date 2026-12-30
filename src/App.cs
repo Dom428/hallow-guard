@@ -18,14 +18,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Guard")]
 [assembly: AssemblyProduct("Hallow Guard")]
 [assembly: AssemblyDescription("A friendly safety center on top of Windows' built-in protection")]
-[assembly: AssemblyVersion("1.14.0.0")]
-[assembly: AssemblyFileVersion("1.14.0.0")]
+[assembly: AssemblyVersion("1.15.0.0")]
+[assembly: AssemblyFileVersion("1.15.0.0")]
 
 namespace HallowGuard
 {
     public static class Program
     {
-        public const string Version = "1.14";
+        public const string Version = "1.15";
         [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
 
         [STAThread]
@@ -65,7 +65,7 @@ namespace HallowGuard
             AccentHex = Accent.Current(st.UseHallowAccent);
             HallowGuard.Look.Current = HallowGuard.Look.Normalize(look ?? st.Look);
             Mode.IsLight = !HallowGuard.Look.IsCyberBlue && (light ?? Mode.Resolve(HallowGuard.Look.Current, st.Mode, Accent.ReadMode(), Mode.Sys));
-            TextAccentHex = Mode.IsLight ? Mode.TextAccent(AccentHex) : AccentHex;
+            TextAccentHex = !Mode.IsLight ? AccentHex : HallowGuard.Look.IsHud ? Mode.ConTextAccent(AccentHex) : Mode.TextAccent(AccentHex);
             Hud.Use(HallowGuard.Look.Current, AccentHex);
             app.Resources.MergedDictionaries.Clear();
             var classic = Res("HallowGuard.Theme.xaml");
@@ -79,7 +79,7 @@ namespace HallowGuard
         public static string ConsoleTheme(string accent)
         {
             var x = Res("HallowGuard.ThemeConsole.xaml");
-            if (Mode.IsLight) x = Mode.LightConsole(x, Mode.TextAccent(accent), accent);
+            if (Mode.IsLight) x = Mode.LightConsole(x, Mode.ConTextAccent(accent), accent);
             return Accent.ApplyTo(x, accent);
         }
         static string Res(string name) { using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using (var r = new StreamReader(s)) return r.ReadToEnd(); }
@@ -112,7 +112,7 @@ namespace HallowGuard
             foreach (var page in new[] { "overview", "scan", "history", "network", "extensions", "ransomware", "hardening", "leftovers", "reports", "settings" })
             { w.Show(page); Snap.Save(w, Path.Combine(dir, page + ".png"), 1040, 720); }
             w.Show("overview"); Snap.Save(w, Path.Combine(dir, "overview-full.png"), 1040, 0);
-            // v1.11: the narrowest window (900 px): the tabs that don't fit go to the More menu, the open one always shows
+            // v1.11: the narrowest window (900 px)
             foreach (var page in new[] { "overview", "reports", "settings" }) { w.Show(page); Snap.Save(w, Path.Combine(dir, page + "-narrow.png"), 900, 620); }
             foreach (var page in new[] { "network", "extensions", "ransomware", "hardening" }) { w.Show(page); Snap.Save(w, Path.Combine(dir, page + "-full.png"), 1040, 0); }
             c.Names = FakeExtras.Names(); w.Show("network"); Snap.Save(w, Path.Combine(dir, "network-names.png"), 1040, 720); c.Names = new Dictionary<string, string>();
@@ -888,7 +888,7 @@ namespace HallowGuard
         void StyleTrayMenu()
         {
             if (tray == null || tray.ContextMenuStrip == null) return;
-            var m = tray.ContextMenuStrip; var p = TrayColors.For(Mode.IsLight);
+            var m = tray.ContextMenuStrip; var p = TrayColors.For(Mode.IsLight, HallowGuard.Look.IsHud);
             m.Renderer = new WF.ToolStripProfessionalRenderer(p) { RoundedEdges = false };
             m.BackColor = p.Back; m.ForeColor = p.Fore;
             foreach (WF.ToolStripItem it in m.Items) { it.BackColor = p.Back; it.ForeColor = p.Fore; }

@@ -22,7 +22,7 @@ namespace HallowGuard
         public static Brush Info { get { return B(Mode.IsLight ? Mode.LightInfo : "#7FB2F0"); } }
         public static Brush Low { get { return B(Mode.IsLight ? Mode.LightLow : "#E8D27A"); } }
         // text on a filled status chip / badge: dark on the bright dark-mode colours, white on the deeper light-mode ones
-        public static Brush OnStatus { get { return B(Mode.IsLight ? "#FFFFFF" : "#16121C"); } }
+        public static Brush OnStatus { get { return B(Mode.IsLight ? "#FFFFFF" : Look.IsHud ? "#16121C" : "#0F1114"); } }
         // the HUD looks take their status colours from the HUD palette (v1.7: Hallow console uses the family ones; Cyber blue its neon ones)
         public static Brush Green { get { return Look.IsHud ? Hud.Green : Mode.IsLight ? lgreen : green; } }
         public static Brush Amber { get { return Look.IsHud ? Hud.Amber : Mode.IsLight ? lamber : amber; } }
@@ -85,7 +85,7 @@ namespace HallowGuard
         public static StackPanel Row(params UIElement[] items) { var p = new StackPanel { Orientation = Orientation.Horizontal }; foreach (var i in items) p.Children.Add(i); return p; }
         public static Border Card(UIElement child, double pad = 18)
         {
-            return new Border { Child = child, Background = R("Panel"), BorderBrush = R("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Padding = new Thickness(pad) };
+            return new Border { Child = child, Background = R("Panel"), BorderBrush = R("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(18), Padding = new Thickness(pad) };
         }
         public static FrameworkElement Header(string word, double size = 22)
         {
